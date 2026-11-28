@@ -271,5 +271,65 @@ def test_degree_preserving_rewiring_invariants() -> None:
     assert mb_graph.fingerprint == orig_mb_fp
 
 
+def test_milestone4_fixation_lclplc_and_bidirectional_dop1r2(real_visual_mb_graph) -> None:
+    """Verify biological saccadic fixation, real FlyWire LC/LPLC optic lobe, and Handler (2019) Dop1R1/Dop1R2 timing polarity."""
+    from digital_drosophila.connectome.loader import extract_bilateral_optic_mb_circuit
+    from digital_drosophila.connectome.optic_lobe import (
+        extract_graded_optic_lobe_circuit,
+        validate_graded_optic_lobe,
+    )
+    from digital_drosophila.sensory_encoding.fixation import (
+        apply_photoreceptor_light_adaptation,
+        apply_saccadic_fixation,
+    )
+    from digital_drosophila.simulation.sparse_engine import SparseLIFEngine
+
+    # 1. Biological saccadic fixation centers a shifted bounded object without shifting full-field splits
+    obj = np.zeros((16, 16), dtype=np.float64)
+    obj[2:6, 2:6] = 1.0  # shifted top-left
+    centered = apply_saccadic_fixation(obj)
+    yy, xx = np.mgrid[0:16, 0:16]
+    cy = float(np.sum(yy * centered) / np.sum(centered))
+    cx = float(np.sum(xx * centered) / np.sum(centered))
+    assert abs(cy - 7.5) < 0.75 and abs(cx - 7.5) < 0.75, f"Fixation failed to center object: ({cx:.2f}, {cy:.2f})"
+
+    half_field = make_benchmark_patterns(size=16)["top_bright"]
+    assert np.array_equal(apply_saccadic_fixation(half_field), half_field), "Full-field illumination must not be shifted"
+
+    adapted = apply_photoreceptor_light_adaptation(obj)
+    assert 0.35 <= float(np.mean(adapted)) <= 0.65
+
+    # 2. Real FlyWire v783 LC/LPLC/MeTu/LT optic lobe extraction & validation
+    mb = extract_bilateral_optic_mb_circuit(use_cache=True)
+    opt_lc = extract_graded_optic_lobe_circuit(mb, use_cache=True, include_lc_lplc=True)
+    val_lc = validate_graded_optic_lobe(opt_lc, mb)
+    assert val_lc["passed"] is True
+    assert opt_lc.n_neurons >= 15000
+
+    # 3. Handler et al. (2019) exact timing polarity: US->CS drives Dop1R2 LTP (>1.0), CS->US drives Dop1R1 LTD (<1.0)
+    pl_bi = DopaminePlasticityParameters(
+        enabled=True, eta_ltd=0.14, eta_ltp_backward=0.18, dopamine_threshold=0.50, efficacy_max=2.0
+    )
+    eng = SparseLIFEngine(real_visual_mb_graph, plasticity_params=pl_bi, seed=42)
+    vis_in = {int(i): 160.0 for i in real_visual_mb_graph.populations.visual_inputs[:40]}
+    dan_in = {int(i): 180.0 for i in real_visual_mb_graph.populations.pam_dans[:30]}
+
+    # Backward US -> CS: DAN fires BEFORE visual CS -> must potentiate (> 1.0) via Dop1R2!
+    eng.reset_fast_dynamics(clear_traces=True)
+    eng.run(60.0, poisson_rates_hz=dan_in, enable_plasticity=True)
+    eng.run(140.0, poisson_rates_hz=vis_in, enable_plasticity=True)
+    eff_back = eng.state.synaptic_efficacy[real_visual_mb_graph.plastic_edge_mask]
+    assert int(np.sum(eff_back > 1.01)) > 20, f"Expected Dop1R2 backward LTP potentiation, max={eff_back.max():.4f}"
+
+    # Forward CS -> US: visual CS fires BEFORE DAN -> must depress (< 1.0) via Dop1R1!
+    eng2 = SparseLIFEngine(real_visual_mb_graph, plasticity_params=pl_bi, seed=42)
+    eng2.reset_fast_dynamics(clear_traces=True)
+    eng2.run(140.0, poisson_rates_hz=vis_in, enable_plasticity=True)
+    eng2.run(100.0, poisson_rates_hz={**vis_in, **dan_in}, enable_plasticity=True)
+    eff_fwd = eng2.state.synaptic_efficacy[real_visual_mb_graph.plastic_edge_mask]
+    assert int(np.sum(eff_fwd < 0.99)) > 20, f"Expected Dop1R1 forward LTD depression, min={eff_fwd.min():.4f}"
+
+
+
 
 

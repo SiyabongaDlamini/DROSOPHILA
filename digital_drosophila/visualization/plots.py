@@ -525,4 +525,151 @@ def plot_milestone35_summary(
     return out_path
 
 
+def plot_milestone4_summary(
+    results_json_path: Path,
+    output_dir: Path = DEFAULT_OUTPUT_DIR,
+) -> Path:
+    """Render 4-panel Milestone 4 figure (Causal Ablation, Unseen UCI Digits, Warped Silhouettes, Confusion Matrix)."""
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    data = json.loads(Path(results_json_path).read_text(encoding="utf-8"))
+
+    fig, axes = plt.subplots(2, 2, figsize=(14.5, 9.6), dpi=160)
+    fig.suptitle(
+        "Project Digital Drosophila — Milestone 4: Unseen Human Handwritten Digits (0, 1, 4, 7) & Shift/Rotation Invariance",
+        fontsize=12.5,
+        fontweight="bold",
+        y=0.98,
+    )
+
+    m41 = data["m4_1_plasticity_only_uci_digits"]
+    m42 = data["m4_2_visual_and_silhouettes"]
+    m43 = data["m4_3_uci_digits_real_flywire"]
+    m44 = data["m4_4_uci_digits_shuffled_control"]
+
+    # Panel 1: Causal Ablation Ladder on Unseen UCI Handwritten Digits (N=64)
+    ax = axes[0, 0]
+    a_labels = [
+        "M3.5 Baseline\n(1-Sided LTD)",
+        "M4.1 Plasticity\n(RPE Dop1R1/R2)",
+        "M4 Real FlyWire\n(+Fix/Adapt/Div)",
+        "Strict No-DA\nControl",
+        "Shuffled\nConnectome",
+    ]
+    a_accs = [
+        23.4,
+        m41["unseen_eval"]["accuracy"] * 100.0,
+        m43["trained_real_flywire"]["accuracy"] * 100.0,
+        m43["strict_no_da_control"]["accuracy"] * 100.0,
+        m44["unseen_eval"]["accuracy"] * 100.0,
+    ]
+    a_cis = [
+        [0.1475, 0.3513],
+        m41["unseen_eval"]["wilson_95_ci"],
+        m43["trained_real_flywire"]["wilson_95_ci"],
+        m43["strict_no_da_control"]["wilson_95_ci"],
+        m44["unseen_eval"]["wilson_95_ci"],
+    ]
+    y_lo = [max(0.0, a - ci[0] * 100.0) for a, ci in zip(a_accs, a_cis)]
+    y_hi = [max(0.0, ci[1] * 100.0 - a) for a, ci in zip(a_accs, a_cis)]
+    a_cols = ["#8da0cb", "#66c2a5", "#1b9e77", "#999999", "#d95f02"]
+    bars = ax.bar(a_labels, a_accs, yerr=[y_lo, y_hi], capsize=4, color=a_cols, edgecolor="#222222", linewidth=0.8)
+    ax.axhline(65.0, color="#1b9e77", lw=1.0, ls="--", label="M4 Exit Target (65%)")
+    ax.axhline(25.0, color="#555555", lw=1.0, ls=":", label="4-Class Chance (25%)")
+    for bar, a, hi in zip(bars, a_accs, y_hi):
+        ax.text(bar.get_x() + bar.get_width() / 2, a + hi + 2.0, f"{a:.1f}%", ha="center", va="bottom", fontsize=8.5, fontweight="bold")
+    ax.set_ylim(0, 115)
+    ax.set_title("M4.1–M4.3: Unseen UCI Handwritten Digits (0, 1, 4, 7; N=64)")
+    ax.set_ylabel("Unseen Writer Accuracy (%)")
+    ax.legend(fontsize=8, loc="upper right")
+    ax.grid(axis="y", alpha=0.25)
+
+    # Panel 2: Strongly Warped Silhouettes (+, O, /, = at ±2 px, ±15°; N=64)
+    ax = axes[0, 1]
+    s_labels = ["M3.5 Baseline\n(±2px, ±15°)", "M4 Naive\nBefore", "M4 Real FlyWire\n(Trained)", "Strict No-DA\nControl", "Shuffled\nConnectome"]
+    s_accs = [
+        41.7,
+        m42["naive_before"]["accuracy"] * 100.0,
+        m42["trained_real_flywire"]["accuracy"] * 100.0,
+        m42["strict_no_da_control"]["accuracy"] * 100.0,
+        m42["shuffled_connectome_control"]["accuracy"] * 100.0,
+    ]
+    s_cis = [
+        [0.2447, 0.6117],
+        m42["naive_before"]["wilson_95_ci"],
+        m42["trained_real_flywire"]["wilson_95_ci"],
+        m42["strict_no_da_control"]["wilson_95_ci"],
+        m42["shuffled_connectome_control"]["wilson_95_ci"],
+    ]
+    sy_lo = [max(0.0, a - ci[0] * 100.0) for a, ci in zip(s_accs, s_cis)]
+    sy_hi = [max(0.0, ci[1] * 100.0 - a) for a, ci in zip(s_accs, s_cis)]
+    s_cols = ["#8da0cb", "#a6cee3", "#1b9e77", "#999999", "#d95f02"]
+    bars2 = ax.bar(s_labels, s_accs, yerr=[sy_lo, sy_hi], capsize=4, color=s_cols, edgecolor="#222222", linewidth=0.8)
+    ax.axhline(70.0, color="#1b9e77", lw=1.0, ls="--", label="M4 Exit Target (70%)")
+    ax.axhline(25.0, color="#555555", lw=1.0, ls=":", label="4-Class Chance (25%)")
+    for bar, a, hi in zip(bars2, s_accs, sy_hi):
+        ax.text(bar.get_x() + bar.get_width() / 2, a + hi + 2.0, f"{a:.1f}%", ha="center", va="bottom", fontsize=8.5, fontweight="bold")
+    ax.set_ylim(0, 115)
+    ax.set_title("M4.2A: Strongly Warped Silhouettes (±2 px, ±15°; N=64)")
+    ax.set_ylabel("Unseen Warped Accuracy (%)")
+    ax.legend(fontsize=8, loc="upper right")
+    ax.grid(axis="y", alpha=0.25)
+
+    # Panel 3: Unseen UCI Handwritten Digits 4x4 Confusion Matrix (Real FlyWire Trained)
+    ax = axes[1, 0]
+    cm = np.asarray(m43["trained_real_flywire"]["confusion_matrix"], dtype=float)
+    d_names = [c.replace("digit_", "Digit ") for c in m43["trained_real_flywire"]["classes"]]
+    im = ax.imshow(cm, cmap="Greens", vmin=0, vmax=max(1.0, float(cm.max())))
+    for i in range(cm.shape[0]):
+        for j in range(cm.shape[1]):
+            val = int(cm[i, j])
+            ax.text(
+                j,
+                i,
+                str(val),
+                ha="center",
+                va="center",
+                color="white" if val > cm.max() * 0.55 else "#111111",
+                fontsize=11,
+                fontweight="bold",
+            )
+    ax.set_xticks(range(len(d_names)))
+    ax.set_yticks(range(len(d_names)))
+    ax.set_xticklabels(d_names)
+    ax.set_yticklabels(d_names)
+    ax.set_xlabel("Biological MB Compartment Predicted Digit")
+    ax.set_ylabel("True Unseen Human Handwritten Digit")
+    ax.set_title(f"M4.2B: Unseen UCI Digits Confusion Matrix ({m43['trained_real_flywire']['accuracy']*100:.1f}%, N=64)")
+    fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
+
+    # Panel 4: Visual KC Separation Ablation (M3 Baseline vs M4 Fix/Adapt/LatInh vs 22,102-Neuron LC/LPLC)
+    ax = axes[1, 1]
+    ka = m42["visual_kc_ablation"]
+    x = np.arange(3)
+    w = 0.34
+    k_labels = ["M3 Baseline\n(18,650 n)", "M4 Fix+Adapt+LatInh\n(18,650 n)", "M4 + LC/LPLC/MeTu\n(22,102 n)"]
+    uci_m = [ka["m3_baseline"]["uci_margin"], ka["m4_fix_adapt_lat_inh"]["uci_margin"], ka["m4_lclplc_22102"]["uci_margin"]]
+    sil_m = [ka["m3_baseline"]["warped_sil_margin"], ka["m4_fix_adapt_lat_inh"]["warped_sil_margin"], ka["m4_lclplc_22102"]["warped_sil_margin"]]
+    b1 = ax.bar(x - w / 2, uci_m, width=w, color="#1b9e77", edgecolor="#222222", label="UCI Digits (0,1,4,7) KC Margin")
+    b2 = ax.bar(x + w / 2, sil_m, width=w, color="#7570b3", edgecolor="#222222", label="Warped Silhouettes (±2px,±15°) KC Margin")
+    for bars_g in (b1, b2):
+        for bar in bars_g:
+            h = bar.get_height()
+            ax.text(bar.get_x() + bar.get_width() / 2, h + 0.012, f"{h:+.3f}", ha="center", va="bottom", fontsize=8.5, fontweight="bold")
+    ax.set_xticks(x)
+    ax.set_xticklabels(k_labels)
+    ax.set_ylim(0, max(uci_m + sil_m) + 0.12)
+    ax.set_title("M4.2A: Visual KC Representation Margin Ablation")
+    ax.set_ylabel("Within-Class minus Between-Class KC Cosine")
+    ax.legend(fontsize=8, loc="upper right")
+    ax.grid(axis="y", alpha=0.25)
+
+    plt.tight_layout(rect=[0, 0, 1, 0.95])
+    out_path = output_dir / "milestone4_digits_invariance.png"
+    fig.savefig(out_path)
+    plt.close(fig)
+    return out_path
+
+
+
 

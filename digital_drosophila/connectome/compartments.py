@@ -101,6 +101,15 @@ def discover_mb_compartments(
     all_kc_syn_node = np.bincount(post_pl, weights=cnt_pl, minlength=graph.n_neurons)
     vis_mask = np.isin(pre_pl, list(vis_kc_set))
     vis_kc_syn_node = np.bincount(post_pl[vis_mask], weights=cnt_pl[vis_mask], minlength=graph.n_neurons)
+    vis_kc_drive_node = (
+        np.bincount(
+            post_pl[vis_mask],
+            weights=cnt_pl[vis_mask].astype(np.float64) * active_rates_hz[pre_pl[vis_mask]],
+            minlength=graph.n_neurons,
+        )
+        if active_rates_hz is not None
+        else None
+    )
 
     # Count DAN -> MBON anatomical synapses
     dan_idx_all = set(np.concatenate([p.pam_dans, p.ppl1_dans]).tolist())
@@ -137,7 +146,7 @@ def discover_mb_compartments(
 
         v_syn = int(sum(vis_kc_syn_node[i] for i in m_nodes))
         a_syn = int(sum(all_kc_syn_node[i] for i in m_nodes))
-        if active_rates_hz is None and v_syn < min_visual_kc_synapses:
+        if v_syn < min_visual_kc_synapses:
             continue
         if a_syn < 500:
             continue
@@ -147,7 +156,13 @@ def discover_mb_compartments(
             continue
         dan_spec = d_syn / max(1, dan_total_mbon_syn.get(dt, d_syn))
         spec = 0.5 * (mbon_purity + dan_spec)
-        score = spec * np.log1p(a_syn) * np.log1p(d_syn) * np.log1p(mean_rate)
+        if vis_kc_drive_node is not None:
+            v_drive = float(sum(vis_kc_drive_node[i] for i in m_nodes)) / max(1, len(m_nodes))
+            if v_drive <= 0.0:
+                continue
+            score = spec * v_drive * np.log1p(mean_rate)
+        else:
+            score = spec * np.log1p(v_syn) * np.log1p(d_syn) * np.log1p(mean_rate)
         candidates.append((float(score), dt, mt, d_syn, v_syn, a_syn, float(mbon_purity)))
 
     candidates.sort(key=lambda x: x[0], reverse=True)

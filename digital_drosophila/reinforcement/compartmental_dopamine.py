@@ -36,10 +36,21 @@ class CompartmentalReinforcementController:
         class_to_compartment: dict[str, MBCompartment],
         rate_hz: float = 140.0,
         default_duration_ms: float = 150.0,
+        balance_by_purity: bool = False,
+        max_balanced_rate_hz: float = 340.0,
     ) -> None:
         self.class_to_compartment = dict(class_to_compartment)
         self.rate_hz = float(rate_hz)
         self.default_duration_ms = float(default_duration_ms)
+        self.balance_by_purity = bool(balance_by_purity)
+        self.max_balanced_rate_hz = float(max_balanced_rate_hz)
+
+    def _effective_rate(self, comp: MBCompartment, intensity: float) -> float:
+        base = self.rate_hz * max(0.0, min(2.0, float(intensity)))
+        if not self.balance_by_purity or base <= 0.0:
+            return base
+        pur = max(0.35, float(comp.specificity_ratio))
+        return min(self.max_balanced_rate_hz, base / pur)
 
     def create_competitive_signal(
         self,
@@ -60,9 +71,10 @@ class CompartmentalReinforcementController:
             if cls_name == target_class:
                 continue
             stim_ids.append(comp.compartment_id)
-            if rate > 0.0:
+            c_rate = self._effective_rate(comp, intensity)
+            if c_rate > 0.0:
                 for dan_idx in comp.dan_indices:
-                    rate_map[int(dan_idx)] = rate
+                    rate_map[int(dan_idx)] = c_rate
 
         return CompartmentalDopamineSignal(
             target_class=target_class,
@@ -87,8 +99,8 @@ class CompartmentalReinforcementController:
             raise KeyError(f"Unknown target_class {target_class!r}")
 
         dur = self.default_duration_ms if duration_ms is None else float(duration_ms)
-        rate = self.rate_hz * max(0.0, min(2.0, float(intensity)))
         comp = self.class_to_compartment[target_class]
+        rate = self._effective_rate(comp, intensity)
         rate_map = {int(dan_idx): rate for dan_idx in comp.dan_indices} if rate > 0.0 else {}
         return CompartmentalDopamineSignal(
             target_class=target_class,

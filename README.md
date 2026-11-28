@@ -57,16 +57,19 @@ PYTHONPATH=. .venv/bin/python -m digital_drosophila.experiments.cli milestone3
 # 6. Run Milestone 3.5 Rigor Suite (reload audit, N=64 stats, UCI digits, silhouettes & degree-preserving shuffled connectome)
 PYTHONPATH=. .venv/bin/python -m digital_drosophila.experiments.cli milestone35
 
-# 7. Run automated verification suite
+# 7. Run Milestone 4 Unseen UCI Handwritten Digits (0,1,4,7), Warped Silhouettes (±2px, ±15°), LC/LPLC (22,102 neurons) & Controls
+PYTHONPATH=. .venv/bin/python -m digital_drosophila.experiments.cli milestone4
+
+# 8. Run automated verification suite
 PYTHONPATH=. .venv/bin/pytest -v
 
-# 8. Launch the interactive biological training platform
+# 9. Launch the interactive biological training platform
 PYTHONPATH=. .venv/bin/uvicorn digital_drosophila.user_interface.api:app --host 0.0.0.0 --port 8000
 ```
 
 ## Documentation
 
-- Full Technical Research Report (covering all 12 scientific & engineering topics + empirical results): [`digital_drosophila/documentation/RESEARCH_REPORT.md`](digital_drosophila/documentation/RESEARCH_REPORT.md)
+- Full Technical Research Report (covering all 17 scientific & engineering sections + empirical results): [`digital_drosophila/documentation/RESEARCH_REPORT.md`](digital_drosophila/documentation/RESEARCH_REPORT.md)
 
 ## Primary Scientific References
 
@@ -81,3 +84,7 @@ PYTHONPATH=. .venv/bin/uvicorn digital_drosophila.user_interface.api:app --host 
 - Hige et al. (2015). *Heterosynaptic plasticity underlies aversive olfactory learning in Drosophila.* Neuron 88:985–998.
 - Hattori et al. (2017). *Representations of novelty and familiarity in a mushroom body compartment.* Cell 169:956–969.
 - Handler et al. (2019). *Distinct dopamine receptor pathways underlie the temporal sensitivity of associative learning.* Cell 178:60–75.
+- Eschbach et al. (2020). *Recurrent architecture for adaptive regulation of learning in the insect brain.* Nature Neuroscience 23:544–555.
+- Olsen, Bhandawat & Wilson (2010). *Divisive normalization in olfactory population codes.* Neuron 66:287–299.
+- Litwin-Kumar et al. (2017). *Optimal degrees of synaptic connectivity.* Neuron 93:1153–1164.
+- Turrigiano (2008). *The self-tuning neuron: synaptic scaling of excitatory synapses.* Cell 135:422–435.

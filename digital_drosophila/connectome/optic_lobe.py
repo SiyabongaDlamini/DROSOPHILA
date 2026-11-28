@@ -83,12 +83,20 @@ def extract_graded_optic_lobe_circuit(
     min_hop3_synapses: int = 15,
     raw_dir: Path = DEFAULT_RAW_DIR,
     use_cache: bool = True,
+    include_lc_lplc: bool = False,
 ) -> GradedOpticLobeGraph:
-    """Extract the real 3-hop FlyWire v783 optic lobe upstream of ``target_mb_graph``'s visual_inputs."""
+    """Extract the real 3-hop FlyWire v783 optic lobe upstream of ``target_mb_graph``'s visual_inputs.
+
+    When ``include_lc_lplc=True``, Layer 1 incorporates real FlyWire v783 Lobula Columnar
+    (``LC``/``LPLC``), Medulla Tubercle (``MeTu``), and Lobula Tangential (``LT``) visual
+    feature projection neurons (``super_class == 'visual_projection'``) alongside medulla/lobula
+    optic interneurons, preserving 100% verbatim FlyWire v783 anatomy.
+    """
     processed_dir = Path(raw_dir).parent / "processed"
+    lc_tag = "_lclplc" if include_lc_lplc else ""
     cache_file = (
         processed_dir
-        / f"flywire_v783_graded_optic_h2m{min_hop2_synapses}_h3m{min_hop3_synapses}_{target_mb_graph.fingerprint[:10]}.pkl"
+        / f"flywire_v783_graded_optic_h2m{min_hop2_synapses}_h3m{min_hop3_synapses}{lc_tag}_{target_mb_graph.fingerprint[:10]}.pkl"
     )
     if use_cache and cache_file.exists():
         with cache_file.open("rb") as f:
@@ -105,10 +113,18 @@ def extract_graded_optic_lobe_circuit(
     )
     vpn_set = set(vpn_root_ids.tolist())
 
-    # Layer 1 (Hop 2): optic lobe neurons synapsing onto Layer 2 VPNs (>= min_hop2_synapses)
-    optic_all = set(ann[ann["super_class"] == "optic"]["root_id"].astype(np.uint64).tolist())
+    # Layer 1 (Hop 2): optic lobe (+ optional LC/LPLC/MeTu/LT visual_projection) neurons synapsing onto Layer 2 VPNs
+    if include_lc_lplc:
+        l1_pool = set(
+            ann[ann["super_class"].isin(["optic", "visual_projection"])]["root_id"]
+            .astype(np.uint64)
+            .tolist()
+        )
+    else:
+        l1_pool = set(ann[ann["super_class"] == "optic"]["root_id"].astype(np.uint64).tolist())
+
     h2_edges = con[
-        con["Presynaptic_ID"].astype(np.uint64).isin(optic_all)
+        con["Presynaptic_ID"].astype(np.uint64).isin(l1_pool)
         & con["Postsynaptic_ID"].astype(np.uint64).isin(vpn_set)
         & (con["Connectivity"] >= min_hop2_synapses)
     ]

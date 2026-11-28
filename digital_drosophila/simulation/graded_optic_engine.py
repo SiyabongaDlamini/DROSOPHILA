@@ -37,6 +37,10 @@ from digital_drosophila.connectome.optic_lobe import (
     CANONICAL_ON_TYPES,
     GradedOpticLobeGraph,
 )
+from digital_drosophila.sensory_encoding.fixation import (
+    apply_photoreceptor_light_adaptation,
+    apply_saccadic_fixation,
+)
 
 
 @dataclass(frozen=True)
@@ -53,6 +57,12 @@ class GradedOpticParameters:
     grid_size: tuple[int, int] = (16, 16)
     vpn_max_rate_hz: float = 160.0   # Peak physiological firing rate at the graded->spiking VPN interface
     vpn_active_quantile: float = 0.15  # Keep top contrast-enhanced VPNs active (preserves 8-15% sparse KC coding)
+    enable_saccadic_fixation: bool = False  # Biological centroid fixation for bounded objects (Heisenberg & Wolf 1984)
+    enable_light_adaptation: bool = False   # Laughlin (1981) scene-mean photoreceptor contrast adaptation
+    enable_lateral_inhibition: bool = False # Optic-glomerulus subtractive lateral inhibition (Klapoetke 2022)
+    enable_calyx_divisive_norm: bool = False  # Olsen et al. (Neuron 2010) calyx divisive normalization (constant total VPN->VisKC drive)
+    target_calyx_drive: float = 780_000.0   # Target summed excitatory VPN->VisKC synaptic drive (Hz * synapses)
+    vpn_divnorm_max_rate_hz: float = 340.0  # Physiological peak VPN firing rate cap under divisive normalization
 
 
 @dataclass(frozen=True)
@@ -143,6 +153,18 @@ class GradedOpticLobeEngine:
         self._bridge_optic_pos = np.array(bridge_optic_pos, dtype=np.int32)
         self._bridge_mb_idx = np.array(bridge_mb_idx, dtype=np.int32)
 
+        # Strictly anatomical excitatory synapse count from each VPN onto Visual KCs
+        # (used only when enable_calyx_divisive_norm=True to equalize total calyx drive per stimulus)
+        vkc_mask = np.zeros(target_mb_graph.n_neurons, dtype=bool)
+        if len(target_mb_graph.populations.visual_kcs):
+            vkc_mask[target_mb_graph.populations.visual_kcs] = True
+        vkc_edges = vkc_mask[target_mb_graph.post_idx] & (target_mb_graph.edge_signs > 0)
+        self._vpn_to_vkc_syn = np.bincount(
+            target_mb_graph.pre_idx[vkc_edges],
+            weights=target_mb_graph.synapse_counts[vkc_edges],
+            minlength=target_mb_graph.n_neurons,
+        ).astype(np.float64)
+
         # Compute neutral-gray (0.5 uniform luminance) resting steady-state VPN voltages
         # so image responses represent true visual contrast deviation from uniform background!
         gray_img = np.full(self.params.grid_size, 0.5, dtype=np.float64)
@@ -164,7 +186,12 @@ class GradedOpticLobeEngine:
             (self.params.grid_size[1], self.params.grid_size[0]),
             resample=Image.Resampling.BILINEAR,
         )
-        return np.asarray(pil_resized, dtype=np.float64) / 255.0
+        grid = np.asarray(pil_resized, dtype=np.float64) / 255.0
+        if self.params.enable_saccadic_fixation:
+            grid = apply_saccadic_fixation(grid)
+        if self.params.enable_light_adaptation:
+            grid = apply_photoreceptor_light_adaptation(grid)
+        return grid
 
     def _simulate_graded_potentials(self, grid: np.ndarray) -> np.ndarray:
         """Integrate Lappalainen et al. (2024) passive graded-potential ODE to steady state."""
@@ -217,6 +244,9 @@ class GradedOpticLobeEngine:
         # Contrast-relative graded depolarization at Layer-2 VPNs
         delta_v = l2_v - self._gray_vpn_baseline
         bridged_dv = delta_v[self._bridge_optic_pos]
+        if self.params.enable_lateral_inhibition and len(bridged_dv) > 4:
+            # Optic-glomerulus GABAergic lateral inhibition removes shared wide-field LC/LPLC DC offset
+            bridged_dv = bridged_dv - float(np.median(bridged_dv))
 
         # Convert continuous graded VPN depolarization into physiological Poisson firing rates
         # via concave Hill/sqrt transfer curve (matching biological graded-to-spiking f-I curves).
@@ -238,6 +268,14 @@ class GradedOpticLobeEngine:
             for mb_i, r in zip(self._bridge_mb_idx, rates)
             if r >= 8.0
         }
+        if self.params.enable_calyx_divisive_norm and rate_map:
+            # Olsen, Bhandawat & Wilson (Neuron 2010): divisive normalization equalizes total
+            # excitatory sensory drive entering the Mushroom Body calyx across thin vs. wide patterns
+            total_drive = sum(r * max(1.0, float(self._vpn_to_vkc_syn[i])) for i, r in rate_map.items())
+            if total_drive > 1.0:
+                scale = self.params.target_calyx_drive / total_drive
+                cap = self.params.vpn_divnorm_max_rate_hz
+                rate_map = {i: float(min(cap, r * scale)) for i, r in rate_map.items()}
         wall_ms = (time.perf_counter() - t0) * 1000.0
 
         return GradedOpticResponse(

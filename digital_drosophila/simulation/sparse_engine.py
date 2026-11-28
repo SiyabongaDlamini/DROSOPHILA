@@ -147,6 +147,58 @@ class SparseLIFEngine:
         dm_csc = graph.dan_to_mbon_weights.tocsc()
         self._dan_out = dm_csc.T.tocsr()  # row = pre DAN, col = post MBON
 
+        # Precompute per-MBON incoming Visual-KC plastic edge groups for dendritic-branch
+        # synaptic homeostasis (Turrigiano 2008; Apostolopoulou & Lin 2020)
+        is_vis_kc = np.zeros(graph.n_neurons, dtype=bool)
+        if len(graph.populations.visual_kcs):
+            is_vis_kc[graph.populations.visual_kcs] = True
+        vis_pl_mask = is_vis_kc[self._plastic_pre]
+        self._mbon_vis_pl_groups: list[tuple[np.ndarray, np.ndarray, np.ndarray]] = []
+        if vis_pl_mask.any():
+            vis_rel = np.flatnonzero(vis_pl_mask)
+            v_posts = self._plastic_post[vis_rel]
+            for mbon_idx in np.unique(v_posts):
+                sub = vis_rel[v_posts == mbon_idx]
+                e_idx = self._plastic_edge_idx[sub]
+                c_pos = self._plastic_csr_pos[sub]
+                w_syn = graph.synapse_counts[e_idx].astype(np.float64)
+                self._mbon_vis_pl_groups.append((e_idx, c_pos, w_syn / max(1.0, float(np.sum(w_syn)))))
+
+    def apply_mbon_synaptic_homeostasis(
+        self,
+        rate: float = 0.25,
+        target_mean: float = 1.0,
+        norm: str = "l1",
+    ) -> None:
+        """Cell-autonomous multiplicative synaptic scaling on each MBON's visual-KC branch.
+
+        Preserves relative synaptic selectivity learned via Dop1R1/Dop1R2 while preventing
+        any single compartment from globally collapsing or dominating under high KC overlap
+        (Turrigiano 2008; Apostolopoulou & Lin 2020).
+        """
+        if rate <= 0.0 or not self._mbon_vis_pl_groups:
+            return
+        eff = self.state.synaptic_efficacy
+        eff_min = self.plasticity.efficacy_min
+        eff_max = self.plasticity.efficacy_max
+        out_w = self._out_weights
+        base_w = self._base_weights_sorted
+        for e_idx, c_pos, w_norm in self._mbon_vis_pl_groups:
+            m_cur = eff[e_idx]
+            if norm == "l2":
+                # Conserve L2 norm of weighted synaptic vector: sqrt(sum((w * m)^2)) / sqrt(sum(w^2)) -> target_mean
+                w2 = w_norm * w_norm
+                w2_sum = float(np.sum(w2))
+                cur_level = float(np.sqrt(np.dot(w2, m_cur * m_cur) / max(1e-12, w2_sum)))
+            else:
+                cur_level = float(np.dot(w_norm, m_cur))
+            if cur_level < 1e-6 or abs(cur_level - target_mean) < 1e-4:
+                continue
+            scale = 1.0 + rate * ((target_mean / cur_level) - 1.0)
+            m_new = np.clip(m_cur * scale, eff_min, eff_max)
+            eff[e_idx] = m_new
+            out_w[c_pos] = base_w[c_pos] * m_new
+
     def sync_weights_from_state(self) -> None:
         """Recompute effective outgoing synaptic weights from immutable anatomy * mutable efficacy."""
         self._out_weights[:] = self._base_weights_sorted * self.state.synaptic_efficacy[self._edge_order]
@@ -163,6 +215,7 @@ class SparseLIFEngine:
         enable_plasticity: Optional[bool] = None,
         record_spikes: bool = True,
         disable_refractory_on_poisson_targets: bool = True,
+        learning_rate_scale: float = 1.0,
     ) -> SimulationResult:
         """Advance the biological network for ``duration_ms`` milliseconds.
 
@@ -249,12 +302,24 @@ class SparseLIFEngine:
         elig_cap = self.plasticity.eligibility_cap
         da_inc = self.plasticity.dopamine_spike_inc
         da_cap = self.plasticity.dopamine_cap
-        ltd_step = self.plasticity.eta_ltd * (pl_dt / self.plasticity.tau_dopamine_ms)
+        lr_scale = max(0.0, float(learning_rate_scale))
+        ltd_step = self.plasticity.eta_ltd * lr_scale * (pl_dt / self.plasticity.tau_dopamine_ms)
+        ltp_back = self.plasticity.eta_ltp_backward * lr_scale
+        hom_rate = self.plasticity.homeostasis_rate
+        bidirectional_mode = self.plasticity.eta_ltp_backward > 0.0
         rec_step = self.plasticity.eta_unpaired_recovery * (pl_dt / self.plasticity.tau_dopamine_ms)
         eff_min = self.plasticity.efficacy_min
         eff_max = self.plasticity.efficacy_max
         eff_base = self.plasticity.efficacy_baseline
         eff_before = st.synaptic_efficacy[pl_edge_idx].copy() if len(pl_edge_idx) else np.empty(0)
+        # Exact Handler et al. (Cell 2019) temporal decomposition for bidirectional mode:
+        # - ``da_primed`` holds dopamine ALREADY present at the start of this run (from a prior
+        #   pre-CS DAN burst) and decays with tau_dopamine_ms -> drives pure Backward Dop1R2 LTP
+        #   when new KC spikes arrive.
+        # - ``da_new = max(0, da - da_primed)`` tracks NEW phasic dopamine released during this
+        #   run -> drives pure Forward Dop1R1 LTD onto eligible KCs without 2-DAN clusters (PPL103)
+        #   ever triggering spurious LTP between spikes.
+        da_primed = da.copy() if bidirectional_mode else None
 
         spike_counts = np.zeros(n, dtype=np.int32)
         spike_times_list: list[np.ndarray] = []
@@ -272,6 +337,16 @@ class SparseLIFEngine:
             tonic_bias[self.graph.populations.mbons] = self.lif.mbon_tonic_drive_mv
         v_eq = v_rest + tonic_bias
         da_thresh = self.plasticity.dopamine_threshold
+
+        # Precompute plastic edge lookup by presynaptic KC only when bidirectional Dop1R2 LTP is active
+        kc_to_pl_pos: dict[int, np.ndarray] | None = None
+        if has_plastic and bidirectional_mode:
+            kc_order = np.argsort(pl_pre, kind="mergesort")
+            sorted_pre = pl_pre[kc_order]
+            uniq_kc, starts, counts = np.unique(sorted_pre, return_index=True, return_counts=True)
+            kc_to_pl_pos = {
+                int(k): kc_order[s : s + c] for k, s, c in zip(uniq_kc, starts, counts)
+            }
 
         for step in range(n_steps):
             # 1. Deliver delayed synaptic currents arriving at this timestep
@@ -330,6 +405,26 @@ class SparseLIFEngine:
                     spiked_kcs = spiked[is_kc[spiked]]
                     if len(spiked_kcs):
                         elig[spiked_kcs] = np.minimum(elig_cap, elig[spiked_kcs] + elig_inc)
+                        # Handler et al. (Cell 2019) Backward Timing (US -> CS) Dop1R2 Potentiation:
+                        # Strictly driven by pre-existing compartment dopamine (da_primed > da_thresh)
+                        # that arrived BEFORE the visual stimulus CS.
+                        if bidirectional_mode and kc_to_pl_pos is not None and da_primed is not None and (da_primed > da_thresh).any():
+                            for kc_id in spiked_kcs:
+                                rel_idx = kc_to_pl_pos.get(int(kc_id))
+                                if rel_idx is None:
+                                    continue
+                                posts = pl_post[rel_idx]
+                                d_back = da_primed[posts] - da_thresh
+                                back_mask = d_back > 0.0
+                                if back_mask.any():
+                                    sel = rel_idx[back_mask]
+                                    e_idx_b = pl_edge_idx[sel]
+                                    m_cur_b = st.synaptic_efficacy[e_idx_b]
+                                    dm_b = ltp_back * d_back[back_mask] * (eff_max - m_cur_b)
+                                    m_new_b = np.clip(m_cur_b + dm_b, eff_min, eff_max)
+                                    st.synaptic_efficacy[e_idx_b] = m_new_b
+                                    cpos_b = pl_csr_pos[sel]
+                                    out_weights[cpos_b] = self._base_weights_sorted[cpos_b] * m_new_b
 
                     spiked_dans = spiked[is_dan[spiked]]
                     if len(spiked_dans):
@@ -342,8 +437,13 @@ class SparseLIFEngine:
             if has_plastic and ((step + 1) % pl_stride == 0):
                 elig *= decay_elig_stride
                 da *= decay_da_stride
-                if (da > da_thresh).any():
-                    d_post = da[pl_post] - da_thresh
+                if bidirectional_mode and da_primed is not None:
+                    da_primed *= decay_da_stride
+                    da_drive = np.maximum(0.0, da - da_primed)
+                else:
+                    da_drive = da
+                if (da_drive > da_thresh).any():
+                    d_post = da_drive[pl_post] - da_thresh
                     active_da_edges = d_post > 0.0
                     if active_da_edges.any():
                         e_pre = elig[pl_pre[active_da_edges]]
@@ -363,6 +463,12 @@ class SparseLIFEngine:
 
             # Advance delay ring cursor
             dcur = (dcur + 1) % dlen
+
+        # Optional cell-autonomous MBON synaptic homeostasis (Turrigiano 2008; Apostolopoulou & Lin 2020):
+        # Gently rescales each MBON's incoming plastic KC->MBON weights toward mean efficacy 1.0,
+        # preventing any single compartment from globally collapsing to 0 Hz under high KC overlap.
+        if has_plastic and hom_rate > 0.0:
+            self.apply_mbon_synaptic_homeostasis(rate=hom_rate)
 
         st.delay_cursor = dcur
         st.sim_time_ms = t0 + n_steps * dt

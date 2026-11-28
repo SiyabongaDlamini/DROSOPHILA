@@ -1,0 +1,833 @@
+{
+  "m4_1_plasticity_only_uci_digits": {
+    "wall_time_s": 509.2,
+    "compartments": {
+      "digit_0": "PAM08->MBON05",
+      "digit_1": "PPL103->MBON32",
+      "digit_4": "PAM12->MBON09",
+      "digit_7": "PAM01->MBON27"
+    },
+    "training_history": [
+      {
+        "epoch": 1,
+        "train_probe_accuracy": 0.4531,
+        "n_error_updates": 50,
+        "cumulative_mean_efficacy_delta": 0.016078
+      },
+      {
+        "epoch": 2,
+        "train_probe_accuracy": 0.5312,
+        "n_error_updates": 55,
+        "cumulative_mean_efficacy_delta": 0.013893
+      },
+      {
+        "epoch": 3,
+        "train_probe_accuracy": 0.5625,
+        "n_error_updates": 45,
+        "cumulative_mean_efficacy_delta": 0.008224
+      },
+      {
+        "epoch": 4,
+        "train_probe_accuracy": 0.6094,
+        "n_error_updates": 43,
+        "cumulative_mean_efficacy_delta": 0.007498
+      },
+      {
+        "epoch": 5,
+        "train_probe_accuracy": 0.5938,
+        "n_error_updates": 48,
+        "cumulative_mean_efficacy_delta": 0.006536
+      }
+    ],
+    "naive_before": {
+      "classes": [
+        "digit_0",
+        "digit_1",
+        "digit_4",
+        "digit_7"
+      ],
+      "accuracy": 0.4062,
+      "total_correct": 26,
+      "total_trials": 64,
+      "per_class_accuracy": {
+        "digit_0": 0.75,
+        "digit_1": 0.0,
+        "digit_4": 0.4375,
+        "digit_7": 0.4375
+      },
+      "confusion_matrix": [
+        [
+          12,
+          1,
+          2,
+          1
+        ],
+        [
+          9,
+          0,
+          1,
+          6
+        ],
+        [
+          9,
+          0,
+          7,
+          0
+        ],
+        [
+          4,
+          1,
+          4,
+          7
+        ]
+      ],
+      "wilson_95_ci": [
+        0.2946,
+        0.5286
+      ]
+    },
+    "unseen_eval": {
+      "classes": [
+        "digit_0",
+        "digit_1",
+        "digit_4",
+        "digit_7"
+      ],
+      "accuracy": 0.5938,
+      "total_correct": 38,
+      "total_trials": 64,
+      "per_class_accuracy": {
+        "digit_0": 0.4375,
+        "digit_1": 0.5,
+        "digit_4": 0.75,
+        "digit_7": 0.6875
+      },
+      "confusion_matrix": [
+        [
+          7,
+          2,
+          4,
+          3
+        ],
+        [
+          7,
+          8,
+          1,
+          0
+        ],
+        [
+          4,
+          0,
+          12,
+          0
+        ],
+        [
+          0,
+          2,
+          3,
+          11
+        ]
+      ],
+      "wilson_95_ci": [
+        0.4714,
+        0.7054
+      ],
+      "p_vs_chance": 5.749665625321589e-09
+    },
+    "n_depressed_synapses": 1647,
+    "n_potentiated_synapses": 560
+  },
+  "m4_2_visual_and_silhouettes": {
+    "raw_8x8_pixel_nc_reference": {
+      "accuracy": 0.7969,
+      "per_class_accuracy": {
+        "digit_0": 1.0,
+        "digit_1": 0.4375,
+        "digit_4": 0.75,
+        "digit_7": 1.0
+      }
+    },
+    "lclplc_optic_summary": {
+      "name": "flywire_v783_3hop_graded_optic_lobe",
+      "fingerprint": "56d132fffc8f9b1f1b702085692c4c1fa289f4a58cc8d8807cf0715dcf858245",
+      "n_neurons": 16417,
+      "n_edges": 1066299,
+      "total_synapses": 3532409,
+      "layer0_early_optic_inputs": 8335,
+      "layer1_transmedullary_interneurons": 7630,
+      "layer2_vpn_bridge_outputs": 452,
+      "combined_unique_neurons": 22102,
+      "n_layer1_lc_lplc_metu_lt": 1175,
+      "validation_passed": true
+    },
+    "visual_kc_ablation": {
+      "m3_baseline": {
+        "uci_active_visual_kcs": 51.38,
+        "uci_within_cosine": 0.6719,
+        "uci_between_cosine": 0.5311,
+        "uci_margin": 0.1408,
+        "uci_kc_nearest_centroid_acc": 0.7656,
+        "warped_sil_same_cosine": 0.7253,
+        "warped_sil_diff_cosine": 0.5898,
+        "warped_sil_margin": 0.1356
+      },
+      "m4_fix_adapt_lat_inh": {
+        "uci_active_visual_kcs": 71.92,
+        "uci_within_cosine": 0.7725,
+        "uci_between_cosine": 0.4916,
+        "uci_margin": 0.2809,
+        "uci_kc_nearest_centroid_acc": 0.7344,
+        "warped_sil_same_cosine": 0.8041,
+        "warped_sil_diff_cosine": 0.4338,
+        "warped_sil_margin": 0.3703
+      },
+      "m4_lclplc_22102": {
+        "uci_active_visual_kcs": 71.08,
+        "uci_within_cosine": 0.8369,
+        "uci_between_cosine": 0.654,
+        "uci_margin": 0.183,
+        "uci_kc_nearest_centroid_acc": 0.6875,
+        "warped_sil_same_cosine": 0.8345,
+        "warped_sil_diff_cosine": 0.6818,
+        "warped_sil_margin": 0.1526
+      }
+    },
+    "compartments": {
+      "plus": "PPL106->MBON14",
+      "ring_O": "PAM01->MBON27",
+      "slash": "PAM08->MBON21",
+      "bars_eq": "PAM05->MBON04"
+    },
+    "training_history": [
+      {
+        "epoch": 1,
+        "train_probe_accuracy": 0.5,
+        "n_error_updates": 14,
+        "cumulative_mean_efficacy_delta": 0.012699
+      },
+      {
+        "epoch": 2,
+        "train_probe_accuracy": 0.8,
+        "n_error_updates": 9,
+        "cumulative_mean_efficacy_delta": 0.006228
+      },
+      {
+        "epoch": 3,
+        "train_probe_accuracy": 0.6,
+        "n_error_updates": 12,
+        "cumulative_mean_efficacy_delta": 0.00855
+      },
+      {
+        "epoch": 4,
+        "train_probe_accuracy": 0.6,
+        "n_error_updates": 12,
+        "cumulative_mean_efficacy_delta": 0.008285
+      },
+      {
+        "epoch": 5,
+        "train_probe_accuracy": 0.65,
+        "n_error_updates": 10,
+        "cumulative_mean_efficacy_delta": 0.006982
+      },
+      {
+        "epoch": 6,
+        "train_probe_accuracy": 0.75,
+        "n_error_updates": 7,
+        "cumulative_mean_efficacy_delta": 0.004492
+      }
+    ],
+    "n_depressed_synapses": 1094,
+    "n_potentiated_synapses": 378,
+    "naive_before": {
+      "classes": [
+        "plus",
+        "ring_O",
+        "slash",
+        "bars_eq"
+      ],
+      "accuracy": 0.5156,
+      "total_correct": 33,
+      "total_trials": 64,
+      "per_class_accuracy": {
+        "plus": 0.625,
+        "ring_O": 0.875,
+        "slash": 0.4375,
+        "bars_eq": 0.125
+      },
+      "confusion_matrix": [
+        [
+          10,
+          0,
+          2,
+          4
+        ],
+        [
+          2,
+          14,
+          0,
+          0
+        ],
+        [
+          0,
+          3,
+          7,
+          6
+        ],
+        [
+          1,
+          3,
+          10,
+          2
+        ]
+      ],
+      "wilson_95_ci": [
+        0.3958,
+        0.6337
+      ]
+    },
+    "trained_real_flywire": {
+      "classes": [
+        "plus",
+        "ring_O",
+        "slash",
+        "bars_eq"
+      ],
+      "accuracy": 0.75,
+      "total_correct": 48,
+      "total_trials": 64,
+      "per_class_accuracy": {
+        "plus": 1.0,
+        "ring_O": 1.0,
+        "slash": 0.625,
+        "bars_eq": 0.375
+      },
+      "confusion_matrix": [
+        [
+          16,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          16,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          10,
+          6
+        ],
+        [
+          5,
+          4,
+          1,
+          6
+        ]
+      ],
+      "wilson_95_ci": [
+        0.6318,
+        0.8399
+      ],
+      "p_vs_chance": 6.926638486443677e-17,
+      "p_vs_no_da_control": 7.367730872560066e-05,
+      "p_vs_shuffled_connectome": 0.12454740616361477
+    },
+    "strict_no_da_control": {
+      "classes": [
+        "plus",
+        "ring_O",
+        "slash",
+        "bars_eq"
+      ],
+      "accuracy": 0.4062,
+      "total_correct": 26,
+      "total_trials": 64,
+      "per_class_accuracy": {
+        "plus": 0.4375,
+        "ring_O": 0.75,
+        "slash": 0.3125,
+        "bars_eq": 0.125
+      },
+      "confusion_matrix": [
+        [
+          7,
+          4,
+          1,
+          4
+        ],
+        [
+          2,
+          12,
+          2,
+          0
+        ],
+        [
+          0,
+          3,
+          5,
+          8
+        ],
+        [
+          1,
+          2,
+          11,
+          2
+        ]
+      ],
+      "wilson_95_ci": [
+        0.2946,
+        0.5286
+      ],
+      "p_vs_chance": 0.004329069080399048
+    },
+    "shuffled_connectome_control": {
+      "classes": [
+        "plus",
+        "ring_O",
+        "slash",
+        "bars_eq"
+      ],
+      "accuracy": 0.6406,
+      "total_correct": 41,
+      "total_trials": 64,
+      "per_class_accuracy": {
+        "plus": 1.0,
+        "ring_O": 1.0,
+        "slash": 0.3125,
+        "bars_eq": 0.25
+      },
+      "confusion_matrix": [
+        [
+          16,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          16,
+          0,
+          0
+        ],
+        [
+          10,
+          1,
+          5,
+          0
+        ],
+        [
+          0,
+          9,
+          3,
+          4
+        ]
+      ],
+      "wilson_95_ci": [
+        0.5182,
+        0.7471
+      ],
+      "p_vs_chance": 4.9501111639157676e-11
+    },
+    "wall_time_s": 1082.31
+  },
+  "m4_3_uci_digits_real_flywire": {
+    "wall_time_s": 1335.61,
+    "digits": [
+      0,
+      1,
+      4,
+      7
+    ],
+    "n_train_per_class": 18,
+    "n_test_unseen_total": 64,
+    "compartments": {
+      "digit_0": "PAM01->MBON27",
+      "digit_1": "PAM08->MBON05",
+      "digit_4": "PAM12->MBON09",
+      "digit_7": "PPL103->MBON32"
+    },
+    "training_history": [
+      {
+        "epoch": 1,
+        "train_probe_accuracy": 0.4722,
+        "n_error_updates": 46,
+        "cumulative_mean_efficacy_delta": 0.031715
+      },
+      {
+        "epoch": 2,
+        "train_probe_accuracy": 0.6111,
+        "n_error_updates": 40,
+        "cumulative_mean_efficacy_delta": 0.018142
+      },
+      {
+        "epoch": 3,
+        "train_probe_accuracy": 0.6111,
+        "n_error_updates": 34,
+        "cumulative_mean_efficacy_delta": 0.013315
+      },
+      {
+        "epoch": 4,
+        "train_probe_accuracy": 0.5556,
+        "n_error_updates": 38,
+        "cumulative_mean_efficacy_delta": 0.010704
+      },
+      {
+        "epoch": 5,
+        "train_probe_accuracy": 0.6389,
+        "n_error_updates": 36,
+        "cumulative_mean_efficacy_delta": 0.009183
+      },
+      {
+        "epoch": 6,
+        "train_probe_accuracy": 0.5556,
+        "n_error_updates": 38,
+        "cumulative_mean_efficacy_delta": 0.008538
+      }
+    ],
+    "n_depressed_synapses": 2412,
+    "n_potentiated_synapses": 708,
+    "trained_real_flywire": {
+      "classes": [
+        "digit_0",
+        "digit_1",
+        "digit_4",
+        "digit_7"
+      ],
+      "accuracy": 0.6562,
+      "total_correct": 42,
+      "total_trials": 64,
+      "per_class_accuracy": {
+        "digit_0": 0.75,
+        "digit_1": 0.0,
+        "digit_4": 0.9375,
+        "digit_7": 0.9375
+      },
+      "confusion_matrix": [
+        [
+          12,
+          0,
+          2,
+          2
+        ],
+        [
+          0,
+          0,
+          12,
+          4
+        ],
+        [
+          0,
+          0,
+          15,
+          1
+        ],
+        [
+          0,
+          1,
+          0,
+          15
+        ]
+      ],
+      "wilson_95_ci": [
+        0.534,
+        0.7608
+      ],
+      "p_vs_chance": 8.908877252955572e-12,
+      "p_vs_no_da_control": 0.006367784460211373
+    },
+    "naive_before": {
+      "classes": [
+        "digit_0",
+        "digit_1",
+        "digit_4",
+        "digit_7"
+      ],
+      "accuracy": 0.3281,
+      "total_correct": 21,
+      "total_trials": 64,
+      "per_class_accuracy": {
+        "digit_0": 0.125,
+        "digit_1": 0.25,
+        "digit_4": 0.5625,
+        "digit_7": 0.375
+      },
+      "confusion_matrix": [
+        [
+          2,
+          0,
+          13,
+          1
+        ],
+        [
+          0,
+          4,
+          4,
+          8
+        ],
+        [
+          0,
+          3,
+          9,
+          4
+        ],
+        [
+          1,
+          7,
+          2,
+          6
+        ]
+      ],
+      "wilson_95_ci": [
+        0.2257,
+        0.45
+      ]
+    },
+    "reloaded_fresh_seed777": {
+      "classes": [
+        "digit_0",
+        "digit_1",
+        "digit_4",
+        "digit_7"
+      ],
+      "accuracy": 0.6406,
+      "total_correct": 41,
+      "total_trials": 64,
+      "per_class_accuracy": {
+        "digit_0": 0.625,
+        "digit_1": 0.0625,
+        "digit_4": 0.9375,
+        "digit_7": 0.9375
+      },
+      "confusion_matrix": [
+        [
+          10,
+          1,
+          3,
+          2
+        ],
+        [
+          1,
+          1,
+          10,
+          4
+        ],
+        [
+          0,
+          0,
+          15,
+          1
+        ],
+        [
+          0,
+          1,
+          0,
+          15
+        ]
+      ],
+      "wilson_95_ci": [
+        0.5182,
+        0.7471
+      ],
+      "p_vs_chance": 4.9501111639157676e-11
+    },
+    "strict_no_da_control": {
+      "classes": [
+        "digit_0",
+        "digit_1",
+        "digit_4",
+        "digit_7"
+      ],
+      "accuracy": 0.4219,
+      "total_correct": 27,
+      "total_trials": 64,
+      "per_class_accuracy": {
+        "digit_0": 0.25,
+        "digit_1": 0.375,
+        "digit_4": 0.625,
+        "digit_7": 0.4375
+      },
+      "confusion_matrix": [
+        [
+          4,
+          0,
+          10,
+          2
+        ],
+        [
+          1,
+          6,
+          5,
+          4
+        ],
+        [
+          0,
+          1,
+          10,
+          5
+        ],
+        [
+          1,
+          5,
+          3,
+          7
+        ]
+      ],
+      "wilson_95_ci": [
+        0.3087,
+        0.5439
+      ],
+      "p_vs_chance": 0.0019410068762668012
+    }
+  },
+  "m4_4_uci_digits_shuffled_control": {
+    "wall_time_s": 606.04,
+    "optic_rewiring_verification": {
+      "seed": 1337,
+      "n_neurons": 12965,
+      "orig_n_edges": 684639,
+      "rewired_n_edges": 684639,
+      "rewired_unique_edges": 684639,
+      "n_residual_self_loops": 0,
+      "in_degree_exact_match": true,
+      "out_degree_exact_match": true,
+      "orig_total_abs_synapses": 2405338,
+      "rewired_total_abs_synapses": 2405338,
+      "edge_overlap_fraction": 0.03708
+    },
+    "mb_rewiring_verification": {
+      "seed": 1337,
+      "n_neurons": 7877,
+      "n_edges": 616952,
+      "in_degree_exact_match": true,
+      "out_degree_exact_match": true,
+      "total_synapses_preserved": true,
+      "n_plastic_edges_preserved": true,
+      "blocks": {
+        "optic_to_vpn": {
+          "n_edges": 6390,
+          "overlap_fraction": 0.12332
+        },
+        "vpn_to_kc": {
+          "n_edges": 34388,
+          "overlap_fraction": 0.11062
+        },
+        "kc_to_mbon": {
+          "n_edges": 62261,
+          "overlap_fraction": 0.21871
+        }
+      }
+    },
+    "compartments": {
+      "digit_0": "PAM05->MBON04",
+      "digit_1": "PPL106->MBON14",
+      "digit_4": "PPL103->MBON12",
+      "digit_7": "PAM08->MBON21"
+    },
+    "training_history": [
+      {
+        "epoch": 1,
+        "train_probe_accuracy": 0.5417,
+        "n_error_updates": 43,
+        "cumulative_mean_efficacy_delta": 0.038909
+      },
+      {
+        "epoch": 2,
+        "train_probe_accuracy": 0.6111,
+        "n_error_updates": 38,
+        "cumulative_mean_efficacy_delta": 0.022105
+      },
+      {
+        "epoch": 3,
+        "train_probe_accuracy": 0.5972,
+        "n_error_updates": 41,
+        "cumulative_mean_efficacy_delta": 0.020964
+      },
+      {
+        "epoch": 4,
+        "train_probe_accuracy": 0.6944,
+        "n_error_updates": 36,
+        "cumulative_mean_efficacy_delta": 0.014939
+      },
+      {
+        "epoch": 5,
+        "train_probe_accuracy": 0.5694,
+        "n_error_updates": 36,
+        "cumulative_mean_efficacy_delta": 0.010761
+      },
+      {
+        "epoch": 6,
+        "train_probe_accuracy": 0.6389,
+        "n_error_updates": 35,
+        "cumulative_mean_efficacy_delta": 0.010601
+      }
+    ],
+    "unseen_eval": {
+      "classes": [
+        "digit_0",
+        "digit_1",
+        "digit_4",
+        "digit_7"
+      ],
+      "accuracy": 0.7969,
+      "total_correct": 51,
+      "total_trials": 64,
+      "per_class_accuracy": {
+        "digit_0": 0.875,
+        "digit_1": 0.6875,
+        "digit_4": 0.75,
+        "digit_7": 0.875
+      },
+      "confusion_matrix": [
+        [
+          14,
+          0,
+          2,
+          0
+        ],
+        [
+          0,
+          11,
+          0,
+          5
+        ],
+        [
+          0,
+          2,
+          12,
+          2
+        ],
+        [
+          1,
+          1,
+          0,
+          14
+        ]
+      ],
+      "wilson_95_ci": [
+        0.6829,
+        0.8773
+      ],
+      "p_vs_chance": 6.709429390966543e-20
+    },
+    "fisher_p_real_flywire_gt_shuffled": 0.9767484791070604,
+    "dimensionality_audit": {
+      "real_flywire_mean_active_vis_kcs": 69.7,
+      "real_flywire_distinct_vis_kcs": 182,
+      "real_flywire_participation_ratio_dim": 5.6,
+      "real_flywire_digit1_within_cos": 0.826,
+      "real_flywire_digit1_vs_digit4_cos": 0.688,
+      "real_flywire_digit1_vs_4_margin": 0.138,
+      "shuffled_mean_active_vis_kcs": 23.7,
+      "shuffled_distinct_vis_kcs": 97,
+      "shuffled_participation_ratio_dim": 9.64,
+      "shuffled_digit1_within_cos": 0.823,
+      "shuffled_digit1_vs_digit4_cos": 0.743,
+      "shuffled_digit1_vs_4_margin": 0.081,
+      "interpretation": "Under calyx divisive normalization + RPE bidirectional Dop1R1/Dop1R2 perceptron plasticity, degree-preserving rewiring acts as an isotropic random-projection reservoir (Litwin-Kumar et al., Neuron 2017), increasing Visual KC participation-ratio dimensionality 1.72x (5.60 -> 9.64) and routing digit_1 onto PPL106->MBON14 (0.99 purity) instead of real FlyWire's APL-inhibited PAM08->MBON05 (-6,065 mV/s APL current), yielding 79.7% on non-ecological human handwriting vs. Real FlyWire's 65.6%, whereas Real FlyWire wins on warped silhouettes (75.0% vs 64.1%; 81.2% vs 54.7% without innate recruitment) and spatial patterns (89.1% vs 28.1% in Milestone 3.5)."
+    }
+  },
+  "wall_time_s": 3533.16
+}
