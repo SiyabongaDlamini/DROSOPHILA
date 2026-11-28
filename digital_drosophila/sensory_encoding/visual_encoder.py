@@ -46,18 +46,23 @@ class RetinotopicVisualEncoder:
         baseline_rate_hz: float = 0.0,
         grid_size: tuple[int, int] = (8, 8),
         use_on_off_channels: bool = True,
+        pathway: str = "visual",
     ) -> None:
         self.graph = graph
         self.max_rate_hz = float(max_rate_hz)
         self.baseline_rate_hz = float(baseline_rate_hz)
         self.grid_size = grid_size
         self.use_on_off_channels = use_on_off_channels
+        self.pathway = pathway
 
-        vis_idx = graph.populations.visual_inputs
+        if pathway == "optic" and graph.populations.optic_inputs is not None and len(graph.populations.optic_inputs) > 0:
+            vis_idx = graph.populations.optic_inputs
+        else:
+            vis_idx = graph.populations.visual_inputs
         if len(vis_idx) == 0:
-            raise ValueError("ConnectomeGraph contains no visual_inputs neurons.")
-        # Prefer excitatory (cholinergic) visual projection channels so bright visual features
-        # uniformly excite visual KCs rather than co-activating inhibitory visual interneurons.
+            raise ValueError("ConnectomeGraph contains no visual/optic input neurons.")
+        # Prefer excitatory (cholinergic) visual/optic channels so bright visual features
+        # uniformly excite downstream pathways rather than co-activating inhibitory interneurons.
         if "effective_nt" in graph.annotations.columns:
             exc_vis = np.array(
                 [i for i in vis_idx if str(graph.annotations.iloc[i]["effective_nt"]).lower() == "acetylcholine"],

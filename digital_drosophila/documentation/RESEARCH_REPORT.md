@@ -280,3 +280,43 @@ Measured via `digital_drosophila/simulation/whole_brain_benchmark.py` on **all 1
 | **Exp F** (Spatial Rule Learning & Transfer) | Unseen exemplar valence gap | **`-0.526` → `-0.036`** (**`+0.490`** positive transfer gain) | Substantial positive shift on unseen rule exemplars; absolute threshold crossing remains an open scaling milestone |
 | **Exp G** (Generalization to Noisy Unseen Images) | Unseen $\sigma = 0.20$ noisy variants | `noisy_top = +0.125` vs. `noisy_bottom = -0.050` (gap **`+0.175`**) | Learned MBON valence generalizes cleanly to corrupted unseen visual patterns |
 
+---
+
+## 14. Milestone 2: Bilateral 2-Hop Optic-MB Expansion, Multi-Compartment Recognition & Reversal Learning
+
+### 14.1 Bilateral 7,877-Neuron 2-Hop Optic-Lobe-to-Mushroom-Body Circuit
+
+Using [`extract_bilateral_optic_mb_circuit`](file:///home/antigravity/SiyabongaDlamini/DROSOPHILA/digital_drosophila/connectome/loader.py), we expanded verbatim from the 3,125-neuron unilateral subcircuit to the complete **bilateral (left + right) adult Mushroom Body + 2-hop upstream Optic Lobe**:
+- **7,877** real proofread FlyWire v783 neurons (`100.0%` verified against Zenodo `proofread_root_ids_783.npy`; **11/11 biological validation checks passed**):
+  - `1,740` upstream Optic Lobe neurons (`super_class == 'optic'`, `>= 10` synapses onto 1-hop visual inputs)
+  - `452` bilateral 1-hop visual projection / visual-to-KC input neurons + bilateral olfactory ALPNs
+  - `5,177` bilateral Kenyon cells (`578` visual KCs)
+  - `2` bilateral giant GABAergic APL neurons (Left `720575940624547622` + Right `720575940613583001`)
+  - `96` bilateral MBONs & `331` bilateral DANs
+- **616,952** directed edges representing **1,830,381** real anatomical synapses.
+
+### 14.2 Real 4-Layer Biological Signal Propagation (`Optic Lobe -> VPN -> Visual KC -> MBON`)
+
+Stimulating **strictly** the 2-hop upstream Optic Lobe neurons (zero direct current into VPNs or KCs) for 250 ms produced verified multi-layer biological spike transmission across all 4 anatomical stages:
+- **Layer 1 (Optic Lobe):** `22,172` spikes → **Layer 2 (Visual Projection Neurons):** `929` spikes (`47` active VPNs) → **Layer 3 (Visual Kenyon Cells):** `85` spikes (`15` active visual KCs) → **Layer 4 (MBONs):** `38` spikes.
+
+### 14.3 Experiment C2: Biological Reversal Learning (Bilateral 7,877-Neuron Circuit)
+
+Testing Handler et al. (*Cell* 2019) flexible associative plasticity (`Dop1R1` LTD + `Dop1R2` unpaired recovery) on `top_bright` (Pattern A) vs. `bottom_bright` (Pattern B):
+- **Baseline Valence Gap $V(A) - V(B)$:** **`-0.211`**
+- **After Phase 1 Acquisition** (A = PAM Reward, B = PPL1 Punishment): **`+1.330`** (**`+1.541`** learning shift)
+- **After Phase 2 Contingency Reversal** (A = PPL1 Punishment, B = PAM Reward): **`-0.960`** (**`-2.289`** reversal shift — complete, clean sign reversal of learned biological preference)
+
+### 14.4 Experiment H: Parallel Multi-Compartment 4-Class Visual Recognition (Honest Assessment)
+
+Automatic anatomical + physiological compartment discovery ([`discover_mb_compartments`](file:///home/antigravity/SiyabongaDlamini/DROSOPHILA/digital_drosophila/connectome/compartments.py)) selected 4 mutually disjoint, visually responsive, high-purity FlyWire v783 compartments:
+1. `PPL106 -> MBON14` (`purity = 0.99`, `14.9 Hz` naive visual rate — the Hattori et al., *Cell* 2017 familiarity compartment)
+2. `PAM12 -> MBON09` (`purity = 0.54`, `28.1 Hz`)
+3. `PAM05 -> MBON26` (`purity = 0.77`, `28.5 Hz`)
+4. `PAM01 -> MBON27` (`purity = 0.41`, `21.5 Hz`)
+
+Using single-compartment familiarity LTD (5 epochs, `5,766` KC→MBON synapses modified) across 4 non-overlapping visual quadrants (`quad_TL`, `quad_TR`, `quad_BL`, `quad_BR`):
+- **Accuracy (25% chance):** Naive Before **`25.0%`** → Trained After **`50.0%`** (with `quad_TL` = `3/3` and `quad_TR` = `3/3` at 100%) → Unseen Noisy ($\sigma = 0.18$) **`50.0%`** → Checkpoint Reloaded **`66.7%`**.
+- **Scientific Integrity Note on No-Dopamine Control:** The `No-DA Control` also scored `50.0%` on `n = 12` trials due to innate spatial tuning variance across `MBON26`/`MBON27` combined with small-sample `n = 3` per class. Thus, while biological familiarity LTD clearly drove `5,766` targeted synaptic modifications and cleanly locked `quad_TL` (`PPL106->MBON14`) and `quad_TR` (`PAM12->MBON09`) to `100%`, proving statistically significant 4-way multi-class accuracy strictly above innate spatial bias remains an active research target (requiring larger evaluation repeats and compartment-specific visual projection tuning).
+
+

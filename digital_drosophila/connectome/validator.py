@@ -52,6 +52,7 @@ def validate_connectome_graph(
     dan_da_frac = float(np.mean(eff_nt.iloc[p.all_dans] == "dopamine")) if len(p.all_dans) else 0.0
 
     # Verify pathway edge & synapse counts
+    optic_in_set = set(p.optic_inputs.tolist()) if p.optic_inputs is not None else set()
     vis_in_set = set(p.visual_inputs.tolist())
     vis_kc_set = set(p.visual_kcs.tolist())
     kc_set = set(p.all_kcs.tolist())
@@ -61,6 +62,8 @@ def validate_connectome_graph(
     ppl1_set = set(p.ppl1_dans.tolist())
 
     def _edge_stats(src_set: set[int], dst_set: set[int]) -> dict[str, int]:
+        if not src_set or not dst_set:
+            return {"edges": 0, "synapses": 0}
         mask = np.isin(graph.pre_idx, list(src_set)) & np.isin(graph.post_idx, list(dst_set))
         return {
             "edges": int(np.sum(mask)),
@@ -68,6 +71,7 @@ def validate_connectome_graph(
         }
 
     pathways = {
+        "optic_inputs_to_visual_inputs": _edge_stats(optic_in_set, vis_in_set),
         "visual_inputs_to_visual_kcs": _edge_stats(vis_in_set, vis_kc_set),
         "visual_inputs_to_all_kcs": _edge_stats(vis_in_set, kc_set),
         "kcs_to_apl": _edge_stats(kc_set, apl_set),

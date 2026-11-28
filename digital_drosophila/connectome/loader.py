@@ -24,7 +24,7 @@ from digital_drosophila.data.downloader import DEFAULT_RAW_DIR
 class CircuitPopulations:
     """Contiguous index arrays identifying key biological neuron populations within a ConnectomeGraph."""
 
-    visual_inputs: np.ndarray        # Real visual projection / visual-to-KC input neurons
+    visual_inputs: np.ndarray        # Real 1-hop visual projection / visual-to-KC input neurons
     olfactory_inputs: np.ndarray     # Real ALPN olfactory projection neurons (for multimodal/symbolic input)
     all_kc_inputs: np.ndarray        # All real non-MB sensory/projection inputs to KCs
     visual_kcs: np.ndarray           # Visual Kenyon cells (KCg-d, KCapbp-ap1, KCg-s1)
@@ -36,6 +36,7 @@ class CircuitPopulations:
     mbons: np.ndarray                # All Mushroom Body Output Neurons
     approach_mbons: np.ndarray       # PPL1-innervated MBONs (depressed by punishment -> approach-driving)
     avoidance_mbons: np.ndarray      # PAM-innervated MBONs (depressed by reward -> avoidance-driving)
+    optic_inputs: np.ndarray = None  # type: ignore[assignment]  # Optional 2-hop upstream optic lobe neurons
 
 
 @dataclass(frozen=True)
@@ -109,6 +110,7 @@ class ConnectomeGraph:
             "total_synapses": self.total_synapses,
             "n_plastic_kc_mbon_edges": self.n_plastic_edges,
             "populations": {
+                "optic_inputs": int(len(p.optic_inputs)) if p.optic_inputs is not None else 0,
                 "visual_inputs": int(len(p.visual_inputs)),
                 "olfactory_inputs": int(len(p.olfactory_inputs)),
                 "all_kc_inputs": int(len(p.all_kc_inputs)),
@@ -265,15 +267,25 @@ def build_connectome_graph(
     mb_core_set = set(all_kcs.tolist()) | set(apl.tolist()) | set(all_dans.tolist()) | set(mbons.tolist())
     all_kc_inputs = np.array([i for i in range(len(unique_roots)) if i not in mb_core_set], dtype=np.int32)
 
-    # Visual inputs: neurons in all_kc_inputs that either belong to visual super_classes OR directly synapse onto visual KCs
-    vis_kc_set = set(visual_kcs.tolist())
+    # Visual 1-hop inputs: non-MB neurons that directly synapse onto visual KCs (or visual_projection/centrifugal to KCs)
     direct_to_vis_kc = set(pre_idx[np.isin(post_idx, visual_kcs)].tolist())
+    direct_to_any_kc = set(pre_idx[np.isin(post_idx, all_kcs)].tolist())
     visual_inputs = np.array(
         sorted(
             i
             for i in all_kc_inputs
             if (i in direct_to_vis_kc)
-            or (super_class.iloc[i] in {"visual_projection", "optic", "visual_centrifugal"})
+            or ((i in direct_to_any_kc) and super_class.iloc[i] in {"visual_projection", "visual_centrifugal"})
+        ),
+        dtype=np.int32,
+    )
+    # 2-hop upstream optic lobe inputs: optic neurons in the graph that project into 1-hop visual inputs
+    vis_in_set = set(visual_inputs.tolist())
+    optic_inputs = np.array(
+        sorted(
+            i
+            for i in all_kc_inputs
+            if (i not in vis_in_set) and (super_class.iloc[i] == "optic")
         ),
         dtype=np.int32,
     )
@@ -282,11 +294,15 @@ def build_connectome_graph(
         dtype=np.int32,
     )
 
-    # Order visual inputs spatially by their real 3D FlyWire anchor coordinates (pos_x, pos_y, pos_z)
+    # Order visual and optic inputs spatially by their real 3D FlyWire anchor coordinates (pos_x, pos_y, pos_z)
     if len(visual_inputs) > 0:
         coords = ann_sub.iloc[visual_inputs][["pos_x", "pos_y", "pos_z"]].fillna(0.0)
         order = np.lexsort((coords["pos_z"].to_numpy(), coords["pos_y"].to_numpy(), coords["pos_x"].to_numpy()))
         visual_inputs = visual_inputs[order]
+    if len(optic_inputs) > 0:
+        coords_o = ann_sub.iloc[optic_inputs][["pos_x", "pos_y", "pos_z"]].fillna(0.0)
+        order_o = np.lexsort((coords_o["pos_z"].to_numpy(), coords_o["pos_y"].to_numpy(), coords_o["pos_x"].to_numpy()))
+        optic_inputs = optic_inputs[order_o]
 
     # Plastic edges: strictly biological KC -> MBON synapses (Hige et al. 2015; Handler et al. 2019)
     is_kc = np.zeros(len(unique_roots), dtype=bool)
@@ -352,6 +368,7 @@ def build_connectome_graph(
         mbons=mbons,
         approach_mbons=np.array(sorted(approach_list), dtype=np.int32),
         avoidance_mbons=np.array(sorted(avoidance_list), dtype=np.int32),
+        optic_inputs=optic_inputs,
     )
 
     fingerprint = _compute_fingerprint(unique_roots, pre_idx, post_idx, synapse_counts)
@@ -447,6 +464,112 @@ def extract_visual_mb_circuit(
     selected_ids = np.array(sorted(mb_core_ids | input_ids), dtype=np.uint64)
     graph = build_connectome_graph(
         name=f"flywire_v783_{side}_visual_mb",
+        selected_root_ids=selected_ids,
+        ann=ann,
+        con=con,
+        exclude_self_loops=True,
+        min_synapses=1,
+    )
+    if use_cache:
+        processed_dir.mkdir(parents=True, exist_ok=True)
+        with cache_file.open("wb") as f:
+            pickle.dump(graph, f, protocol=pickle.HIGHEST_PROTOCOL)
+    return graph
+
+
+def extract_bilateral_optic_mb_circuit(
+    min_input_synapses: int = 3,
+    min_optic_synapses: int = 10,
+    include_olfactory_pns: bool = True,
+    raw_dir: Path = DEFAULT_RAW_DIR,
+    use_cache: bool = True,
+) -> ConnectomeGraph:
+    """Extract the bilateral (left + right) FlyWire v783 2-hop Optic-Lobe-to-Mushroom-Body circuit.
+
+    Includes verbatim from FlyWire v783:
+    - All ~5,177 bilateral Kenyon cells (578 visual KCs)
+    - Both giant GABAergic APL neurons (left + right hemispheres)
+    - All 96 bilateral Mushroom Body Output Neurons (MBONs)
+    - All 331 bilateral Dopaminergic Neurons (PAM + PPL1)
+    - All bilateral 1-hop visual projection / visual-to-KC inputs (>= min_input_synapses)
+    - All upstream 2-hop Optic Lobe neurons (super_class == 'optic') synapsing onto
+      1-hop visual inputs with >= min_optic_synapses
+    - Optionally bilateral ALPN olfactory projection neurons
+    """
+    import pickle
+
+    processed_dir = Path(raw_dir).parent / "processed"
+    cache_file = (
+        processed_dir
+        / f"flywire_v783_bilateral_optic_mb_in{min_input_synapses}_opt{min_optic_synapses}_olf{int(include_olfactory_pns)}.pkl"
+    )
+    if use_cache and cache_file.exists():
+        with cache_file.open("rb") as f:
+            cached = pickle.load(f)
+        if (
+            isinstance(cached, ConnectomeGraph)
+            and "effective_nt" in cached.annotations.columns
+            and cached.populations.optic_inputs is not None
+        ):
+            return cached
+
+    ann, con, _ = load_raw_flywire_tables(raw_dir=raw_dir)
+    kcs = ann[ann["cell_class"] == "Kenyon_Cell"]
+    mbons = ann[ann["cell_class"] == "MBON"]
+    dans = ann[ann["cell_class"] == "DAN"]
+    apls = ann[ann["cell_type"].fillna("").str.upper() == "APL"]
+
+    kc_ids = set(kcs["root_id"].astype(np.uint64))
+    vis_kc_ids = set(
+        kcs[kcs["cell_type"].isin(["KCg-d", "KCapbp-ap1", "KCa'b'-ap1", "KCg-s1"])]["root_id"].astype(np.uint64)
+    )
+    mb_core_ids = (
+        kc_ids
+        | set(mbons["root_id"].astype(np.uint64))
+        | set(dans["root_id"].astype(np.uint64))
+        | set(apls["root_id"].astype(np.uint64))
+    )
+
+    # 1-hop real inputs directly presynaptic to bilateral visual KCs
+    vis_in_edges = con[
+        con["Postsynaptic_ID"].astype(np.uint64).isin(vis_kc_ids)
+        & (~con["Presynaptic_ID"].astype(np.uint64).isin(mb_core_ids))
+        & (con["Connectivity"] >= min_input_synapses)
+    ]
+    hop1_vis_ids = set(vis_in_edges["Presynaptic_ID"].astype(np.uint64))
+
+    vis_super_ids = set(
+        ann[ann["super_class"].isin(["visual_projection", "visual_centrifugal"])]["root_id"].astype(np.uint64)
+    )
+    vpn_to_kc = con[
+        con["Presynaptic_ID"].astype(np.uint64).isin(vis_super_ids)
+        & con["Postsynaptic_ID"].astype(np.uint64).isin(kc_ids)
+        & (con["Connectivity"] >= min_input_synapses)
+    ]
+    hop1_vis_ids |= set(vpn_to_kc["Presynaptic_ID"].astype(np.uint64))
+
+    # 2-hop real upstream Optic Lobe neurons projecting into hop1 visual inputs
+    optic_all_ids = set(ann[ann["super_class"] == "optic"]["root_id"].astype(np.uint64))
+    hop2_edges = con[
+        con["Presynaptic_ID"].astype(np.uint64).isin(optic_all_ids)
+        & con["Postsynaptic_ID"].astype(np.uint64).isin(hop1_vis_ids)
+        & (con["Connectivity"] >= min_optic_synapses)
+    ]
+    hop2_optic_ids = set(hop2_edges["Presynaptic_ID"].astype(np.uint64))
+
+    input_ids = hop1_vis_ids | hop2_optic_ids
+    if include_olfactory_pns:
+        alpn_ids = set(ann[ann["cell_class"] == "ALPN"]["root_id"].astype(np.uint64))
+        alpn_to_kc = con[
+            con["Presynaptic_ID"].astype(np.uint64).isin(alpn_ids)
+            & con["Postsynaptic_ID"].astype(np.uint64).isin(kc_ids)
+            & (con["Connectivity"] >= min_input_synapses)
+        ]
+        input_ids |= set(alpn_to_kc["Presynaptic_ID"].astype(np.uint64))
+
+    selected_ids = np.array(sorted(mb_core_ids | input_ids), dtype=np.uint64)
+    graph = build_connectome_graph(
+        name="flywire_v783_bilateral_optic_mb",
         selected_root_ids=selected_ids,
         ann=ann,
         con=con,

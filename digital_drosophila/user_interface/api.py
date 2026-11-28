@@ -244,6 +244,44 @@ def api_status() -> dict:
     }
 
 
+class CircuitModeRequest(BaseModel):
+    mode: Literal["unilateral", "bilateral"] = "unilateral"
+
+
+@app.post("/api/circuit/mode")
+def api_switch_circuit_mode(req: CircuitModeRequest) -> dict:
+    from digital_drosophila.connectome.loader import extract_bilateral_optic_mb_circuit
+
+    if req.mode == "bilateral":
+        graph = extract_bilateral_optic_mb_circuit(
+            min_input_synapses=3,
+            min_optic_synapses=10,
+            include_olfactory_pns=True,
+            use_cache=True,
+        )
+    else:
+        graph = extract_visual_mb_circuit(side="right", min_input_synapses=3, include_olfactory_pns=True, use_cache=True)
+
+    _STATE["graph"] = graph
+    _STATE["validation"] = validate_connectome_graph(graph)
+    _STATE["brain"] = BrainInterface(graph=graph, plasticity_params=DopaminePlasticityParameters(), seed=42)
+    _STATE["patterns"] = make_benchmark_patterns(size=16)
+    return api_status()
+
+
+@app.get("/api/compartments")
+def api_compartments() -> dict:
+    from digital_drosophila.connectome.compartments import discover_mb_compartments
+
+    brain = get_brain()
+    comps = discover_mb_compartments(brain.graph, max_compartments=4, min_visual_kc_synapses=150, min_dan_mbon_synapses=30)
+    return {
+        "connectome_name": brain.graph.name,
+        "n_compartments": len(comps),
+        "compartments": [c.to_dict() for c in comps],
+    }
+
+
 @app.post("/api/present")
 def api_present(req: PatternRequest) -> dict:
     brain = get_brain()

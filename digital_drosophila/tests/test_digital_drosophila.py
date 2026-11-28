@@ -148,3 +148,39 @@ def test_interactive_api_handlers(real_visual_mb_graph) -> None:
     )
     assert taught["n_modified_synapses"] > 0
 
+    comps = api.api_compartments()
+    assert comps["n_compartments"] >= 3
+
+
+def test_bilateral_optic_mb_and_compartments() -> None:
+    """Verify the 7,877-neuron bilateral 2-hop Optic-MB circuit, 4-layer propagation, and 4 real MB compartments."""
+    from digital_drosophila.connectome.compartments import discover_mb_compartments
+    from digital_drosophila.connectome.loader import extract_bilateral_optic_mb_circuit
+    from digital_drosophila.experiments.milestone2_experiments import test_multihop_optic_propagation
+
+    bilateral = extract_bilateral_optic_mb_circuit(
+        min_input_synapses=3,
+        min_optic_synapses=10,
+        include_olfactory_pns=True,
+        use_cache=True,
+    )
+    rep = validate_connectome_graph(bilateral)
+    assert rep["passed"] is True, f"Bilateral validation failed: {rep['checks']}"
+    assert bilateral.n_neurons >= 7000
+    assert len(bilateral.populations.apl) == 2
+    assert len(bilateral.populations.optic_inputs) >= 1500
+
+    # Verify real 4-layer biological signal flow (Optic -> VPN -> Visual KC -> MBON)
+    patterns = make_benchmark_patterns(size=16)
+    mh = test_multihop_optic_propagation(bilateral, patterns["top_bright"])
+    assert mh["multihop_propagation_confirmed"] is True
+
+    # Verify 4 mutually disjoint real MB compartments discovered from FlyWire v783 anatomy
+    comps = discover_mb_compartments(bilateral, max_compartments=4, min_visual_kc_synapses=400, min_dan_mbon_synapses=60)
+    assert len(comps) == 4
+    all_mbon_ids = [int(i) for c in comps for i in c.mbon_indices]
+    all_dan_ids = [int(i) for c in comps for i in c.dan_indices]
+    assert len(all_mbon_ids) == len(set(all_mbon_ids)), "Compartment MBONs must be disjoint"
+    assert len(all_dan_ids) == len(set(all_dan_ids)), "Compartment DANs must be disjoint"
+
+

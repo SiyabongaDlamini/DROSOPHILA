@@ -136,3 +136,142 @@ def plot_benchmark_summary(
     fig.savefig(out_path)
     plt.close(fig)
     return out_path
+
+
+def plot_milestone2_summary(
+    milestone2_json: Path,
+    output_dir: Path = DEFAULT_OUTPUT_DIR,
+) -> Path:
+    """Render a 4-panel Milestone 2 figure for bilateral Optic-MB, 4-class recognition, and reversal learning."""
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    data = json.loads(Path(milestone2_json).read_text(encoding="utf-8"))
+
+    fig, axes = plt.subplots(2, 2, figsize=(13.5, 9.2), dpi=150)
+    n_neu = data["bilateral_connectome_summary"]["n_neurons"]
+    n_edg = data["bilateral_connectome_summary"]["n_edges"]
+    fig.suptitle(
+        f"Project Digital Drosophila — Milestone 2: Bilateral 2-Hop Optic-MB ({n_neu:,} Real FlyWire v783 Neurons, {n_edg:,} Edges)",
+        fontsize=12.5,
+        fontweight="bold",
+        y=0.98,
+    )
+
+    # Panel 1: 4-Class Biological Visual Classification Accuracy (Before / After / No-DA Control / Noisy / Reloaded)
+    ax = axes[0, 0]
+    exp_h = data["experiment_h_multiclass_classification"]
+    labels = ["Naive\nBefore", "Trained\n(4-Comp DA)", "No-DA\nControl", "Unseen\nNoisy", "Restart\nReloaded"]
+    accs = [
+        exp_h["before_training"]["accuracy"] * 100.0,
+        exp_h["after_training"]["accuracy"] * 100.0,
+        exp_h["no_dopamine_control"]["accuracy"] * 100.0,
+        exp_h["unseen_noisy_test"]["accuracy"] * 100.0,
+        exp_h["reloaded_checkpoint_test"]["accuracy"] * 100.0,
+    ]
+    colors = ["#8da0cb", "#1b9e77", "#999999", "#e7298a", "#66a61e"]
+    bars = ax.bar(labels, accs, color=colors, edgecolor="#222222", linewidth=0.8)
+    ax.axhline(25.0, color="#555555", lw=1.0, ls=":", label="4-Class Chance (25%)")
+    for bar, val in zip(bars, accs):
+        ax.text(
+            bar.get_x() + bar.get_width() / 2,
+            val + 2.0,
+            f"{val:.1f}%",
+            ha="center",
+            va="bottom",
+            fontsize=8.5,
+            fontweight="bold",
+        )
+    ax.set_ylim(0, 114)
+    ax.set_title("Exp H: 4-Class Biological Visual Recognition (4 Real MB Compartments)")
+    ax.set_ylabel("Classification Accuracy (%)")
+    ax.legend(fontsize=8, loc="upper right")
+    ax.grid(axis="y", alpha=0.25)
+
+    # Panel 2: 4x4 Confusion Matrix After Training
+    ax = axes[0, 1]
+    cm = np.asarray(exp_h["after_training"]["confusion_matrix"], dtype=float)
+    cls_names = [c.replace("_bright", "") for c in exp_h["after_training"]["classes"]]
+    im = ax.imshow(cm, cmap="Blues", vmin=0, vmax=max(1.0, float(cm.max())))
+    for i in range(cm.shape[0]):
+        for j in range(cm.shape[1]):
+            val = int(cm[i, j])
+            ax.text(
+                j,
+                i,
+                str(val),
+                ha="center",
+                va="center",
+                color="white" if val > cm.max() * 0.55 else "#111111",
+                fontsize=11,
+                fontweight="bold",
+            )
+    ax.set_xticks(range(len(cls_names)))
+    ax.set_yticks(range(len(cls_names)))
+    ax.set_xticklabels(cls_names)
+    ax.set_yticklabels(cls_names)
+    ax.set_xlabel("Biological MB Compartment Predicted Class")
+    ax.set_ylabel("True Presented Visual Pattern")
+    ax.set_title("Exp H: Post-Training 4-Class Confusion Matrix")
+    fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
+
+    # Panel 3: Experiment C2 Reversal Learning (Baseline -> Acquisition -> Reversal)
+    ax = axes[1, 0]
+    rev = data["experiment_c2_reversal_learning"]
+    acq_h = rev["acquisition_history"]
+    rev_h = rev["reversal_history"]
+    pat_a = rev["pattern_a"]
+    pat_b = rev["pattern_b"]
+
+    a_vals = [r["pre_feedback_valence_index"] for r in acq_h if r["stimulus_label"] == pat_a] + [
+        r["pre_feedback_valence_index"] for r in rev_h if r["stimulus_label"] == pat_a
+    ]
+    b_vals = [r["pre_feedback_valence_index"] for r in acq_h if r["stimulus_label"] == pat_b] + [
+        r["pre_feedback_valence_index"] for r in rev_h if r["stimulus_label"] == pat_b
+    ]
+    n_acq = len([r for r in acq_h if r["stimulus_label"] == pat_a])
+    xs = list(range(1, len(a_vals) + 1))
+
+    ax.plot(xs, a_vals, "o-", color="#1b9e77", lw=2.2, label=f"Pattern A ({pat_a})")
+    ax.plot(xs, b_vals, "s-", color="#d95f02", lw=2.2, label=f"Pattern B ({pat_b})")
+    ax.axvline(n_acq + 0.5, color="#b2182b", lw=1.6, ls="--", label="Contingency Reversal")
+    ax.axhline(0.0, color="#666666", lw=0.8, ls=":")
+    ax.set_title("Exp C2: Biological Reversal Learning (PAM/PPL1 Flip)")
+    ax.set_xlabel("Conditioning Trial (Phase 1: A+ / B-  |  Phase 2: A- / B+)")
+    ax.set_ylabel("Bilateral MBON Valence Index V")
+    ax.legend(fontsize=8, loc="best")
+    ax.grid(alpha=0.25)
+
+    # Panel 4: Real 4-Layer Multi-Hop Biological Signal Propagation (Optic -> VPN -> Visual KC -> MBON)
+    ax = axes[1, 1]
+    mh = data["multihop_optic_propagation"]
+    layer_names = ["Layer 1:\nOptic Lobe\n(Stimulated)", "Layer 2:\nVisual Proj.\n(1-Hop)", "Layer 3:\nVisual KCs\n(2-Hop)", "Layer 4:\nMBONs\n(3-Hop)"]
+    layer_spikes = [
+        mh["layer1_optic_lobe_spikes"],
+        mh["layer2_vpn_spikes"],
+        mh["layer3_visual_kc_spikes"],
+        mh["layer4_mbon_spikes"],
+    ]
+    l_colors = ["#386cb0", "#7fc97f", "#beaed4", "#f0027f"]
+    bars4 = ax.bar(layer_names, layer_spikes, color=l_colors, edgecolor="#222222", linewidth=0.8)
+    ax.set_yscale("log")
+    for bar, val in zip(bars4, layer_spikes):
+        ax.text(
+            bar.get_x() + bar.get_width() / 2,
+            max(1.0, val) * 1.18,
+            f"{val:,}",
+            ha="center",
+            va="bottom",
+            fontsize=9,
+            fontweight="bold",
+        )
+    ax.set_ylim(1, max(layer_spikes) * 3.5)
+    ax.set_title("M2.2: Real 4-Layer Optic->VPN->KC->MBON Spike Propagation")
+    ax.set_ylabel("Total Real Spikes in 250 ms (Log Scale)")
+    ax.grid(axis="y", alpha=0.25)
+
+    plt.tight_layout(rect=[0, 0, 1, 0.95])
+    out_path = output_dir / "milestone2_bilateral_multiclass.png"
+    fig.savefig(out_path)
+    plt.close(fig)
+    return out_path
+

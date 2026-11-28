@@ -9,8 +9,12 @@ from pathlib import Path
 from digital_drosophila.connectome.loader import extract_visual_mb_circuit
 from digital_drosophila.connectome.validator import validate_connectome_graph
 from digital_drosophila.data.downloader import download_tier
+from digital_drosophila.experiments.milestone2_experiments import run_milestone2
 from digital_drosophila.experiments.run_benchmarks import RESULTS_DIR, run_all_benchmarks
-from digital_drosophila.visualization.plots import plot_benchmark_summary
+from digital_drosophila.visualization.plots import (
+    plot_benchmark_summary,
+    plot_milestone2_summary,
+)
 
 
 def main() -> None:
@@ -21,8 +25,9 @@ def main() -> None:
     dl.add_argument("--tier", default="core", choices=["core", "full_connections", "all"])
 
     sub.add_parser("validate", help="Extract and biologically validate the FlyWire v783 Visual-MB circuit.")
-    sub.add_parser("benchmark", help="Run full validation, Brian2 cross-validation, and Experiments A–E & G.")
-    sub.add_parser("plot", help="Render scientific summary figures from benchmark_results.json.")
+    sub.add_parser("benchmark", help="Run full validation, Brian2 cross-validation, and Experiments A–G.")
+    sub.add_parser("milestone2", help="Run Milestone 2 bilateral 2-hop Optic-MB, 4-class, and reversal experiments.")
+    sub.add_parser("plot", help="Render scientific summary figures from benchmark JSON outputs.")
 
     args = parser.parse_args()
     if args.command == "download":
@@ -36,9 +41,18 @@ def main() -> None:
         out_fig = plot_benchmark_summary(RESULTS_DIR / "benchmark_results.json")
         print(f"Generated benchmark figure: {out_fig}")
         print("Validation passed:", res["validation_passed"])
+    elif args.command == "milestone2":
+        res = run_milestone2()
+        out_fig = plot_milestone2_summary(RESULTS_DIR / "milestone2_results.json")
+        print(f"Generated Milestone 2 figure: {out_fig}")
+        print("Bilateral validation passed:", res["bilateral_validation_passed"])
     elif args.command == "plot":
-        out_fig = plot_benchmark_summary(RESULTS_DIR / "benchmark_results.json")
-        print(f"Generated benchmark figure: {out_fig}")
+        if (RESULTS_DIR / "benchmark_results.json").exists():
+            out_fig = plot_benchmark_summary(RESULTS_DIR / "benchmark_results.json")
+            print(f"Generated benchmark figure: {out_fig}")
+        if (RESULTS_DIR / "milestone2_results.json").exists():
+            out_fig2 = plot_milestone2_summary(RESULTS_DIR / "milestone2_results.json")
+            print(f"Generated Milestone 2 figure: {out_fig2}")
 
 
 if __name__ == "__main__":

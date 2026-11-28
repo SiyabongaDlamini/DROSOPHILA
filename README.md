@@ -45,13 +45,16 @@ uv venv .venv && uv pip install --python .venv/bin/python -e ".[dev]"
 # 2. Download and MD5-verify real FlyWire v783 core datasets (~155 MB)
 PYTHONPATH=. .venv/bin/python -m digital_drosophila.data.downloader --tier core
 
-# 3. Run full biological validation, Brian2 cross-validation, and Experiments A–E & G
-PYTHONPATH=. .venv/bin/python -m digital_drosophila.experiments.run_benchmarks
+# 3. Run Phase 1–7 biological validation, Brian2 cross-validation, and Experiments A–G (3,125-neuron unilateral Visual-MB)
+PYTHONPATH=. .venv/bin/python -m digital_drosophila.experiments.cli benchmark
 
-# 4. Run automated verification suite
+# 4. Run Milestone 2 bilateral 2-hop Optic-MB (7,877 neurons), 4-class compartmental recognition & reversal learning
+PYTHONPATH=. .venv/bin/python -m digital_drosophila.experiments.cli milestone2
+
+# 5. Run automated verification suite
 PYTHONPATH=. .venv/bin/pytest -v
 
-# 5. Launch the interactive biological training platform
+# 6. Launch the interactive biological training platform
 PYTHONPATH=. .venv/bin/uvicorn digital_drosophila.user_interface.api:app --host 0.0.0.0 --port 8000
 ```
 
