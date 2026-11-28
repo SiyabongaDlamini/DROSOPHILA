@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "digital-drosophila"
+version = "0.1.0"
+description = "Learning biological intelligence platform built on the real adult Drosophila melanogaster (FlyWire v783) connectome"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=2.0",
+    "scipy>=1.13",
+    "pandas>=2.2",
+    "pyarrow>=17.0",
+    "brian2>=2.7",
+    "networkx>=3.3",
+    "matplotlib>=3.9",
+    "requests>=2.32",
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "pydantic>=2.8",
+    "python-multipart>=0.0.18",
+    "pillow>=10.4",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3",
+]
+
+[tool.setuptools.packages.find]
+include = ["digital_drosophila*"]
+
+[tool.pytest.ini_options]
+testpaths = ["digital_drosophila/tests"]
+pythonpath = ["."]

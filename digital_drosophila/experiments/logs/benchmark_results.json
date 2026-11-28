@@ -1,0 +1,953 @@
+{
+  "validation_passed": true,
+  "connectome_summary": {
+    "name": "flywire_v783_right_visual_mb",
+    "fingerprint": "9f9954491e6a4c1dd0eb9ca414121c61139246ad30e4f9ca0b008ddba8304929",
+    "n_neurons": 3125,
+    "n_edges": 247387,
+    "total_synapses": 724407,
+    "n_plastic_kc_mbon_edges": 26352,
+    "populations": {
+      "visual_inputs": 251,
+      "olfactory_inputs": 153,
+      "all_kc_inputs": 297,
+      "visual_kcs": 282,
+      "all_kcs": 2597,
+      "apl": 1,
+      "pam_dans": 166,
+      "ppl1_dans": 9,
+      "all_dans": 179,
+      "mbons": 51,
+      "approach_mbons_ppl1_comp": 16,
+      "avoidance_mbons_pam_comp": 16
+    }
+  },
+  "brian2_cross_validation": {
+    "duration_ms": 100.0,
+    "sparse_total_spikes": 334,
+    "brian2_total_spikes": 325,
+    "spike_count_pearson_r": 0.988105,
+    "spike_count_mae": 0.00288,
+    "exact_neuron_match_fraction": 0.99968,
+    "sparse_wall_time_s": 0.1548,
+    "brian2_wall_time_s": 1.1541,
+    "speedup_factor": 7.45
+  },
+  "experiment_a_visual_discrimination": {
+    "top_bright": {
+      "mean_valence_index": -0.4670939571964136,
+      "std_valence_index": 0.0948852566281731,
+      "mean_approach_rate_hz": 2.0833333333333335,
+      "mean_avoidance_rate_hz": 5.729166666666667,
+      "mean_kc_active_fraction": 0.055705300988319856,
+      "mean_visual_kc_active_fraction": 0.1099290780141844,
+      "decisions": [
+        "avoid",
+        "avoid",
+        "avoid"
+      ]
+    },
+    "bottom_bright": {
+      "mean_valence_index": -0.3566252022163589,
+      "std_valence_index": 0.0769151780948311,
+      "mean_approach_rate_hz": 1.9791666666666667,
+      "mean_avoidance_rate_hz": 4.270833333333333,
+      "mean_kc_active_fraction": 0.06815556411243744,
+      "mean_visual_kc_active_fraction": 0.05319148936170213,
+      "decisions": [
+        "avoid",
+        "avoid",
+        "avoid"
+      ]
+    },
+    "left_bright": {
+      "mean_valence_index": -0.5615006414240967,
+      "std_valence_index": 0.04199774708991418,
+      "mean_approach_rate_hz": 1.5625,
+      "mean_avoidance_rate_hz": 5.520833333333333,
+      "mean_kc_active_fraction": 0.07020921576177641,
+      "mean_visual_kc_active_fraction": 0.10638297872340426,
+      "decisions": [
+        "avoid",
+        "avoid",
+        "avoid"
+      ]
+    },
+    "right_bright": {
+      "mean_valence_index": -0.3583074715964157,
+      "std_valence_index": 0.06745215491893974,
+      "mean_approach_rate_hz": 1.875,
+      "mean_avoidance_rate_hz": 3.9583333333333335,
+      "mean_kc_active_fraction": 0.055705300988319856,
+      "mean_visual_kc_active_fraction": 0.07565011820330969,
+      "decisions": [
+        "avoid",
+        "avoid",
+        "avoid"
+      ]
+    },
+    "horizontal_bars": {
+      "mean_valence_index": -0.2815371052002246,
+      "std_valence_index": 0.09910228305867526,
+      "mean_approach_rate_hz": 1.5625,
+      "mean_avoidance_rate_hz": 2.8125,
+      "mean_kc_active_fraction": 0.03799255551277115,
+      "mean_visual_kc_active_fraction": 0.06146572104018913,
+      "decisions": [
+        "avoid",
+        "avoid",
+        "avoid"
+      ]
+    },
+    "vertical_bars": {
+      "mean_valence_index": -0.3396824768274243,
+      "std_valence_index": 0.046872454446697104,
+      "mean_approach_rate_hz": 1.7708333333333333,
+      "mean_avoidance_rate_hz": 3.6458333333333335,
+      "mean_kc_active_fraction": 0.03799255551277115,
+      "mean_visual_kc_active_fraction": 0.0921985815602837,
+      "decisions": [
+        "avoid",
+        "avoid",
+        "avoid"
+      ]
+    }
+  },
+  "experiment_b_image_matching": {
+    "mean_same_image_kc_cosine": 0.8907,
+    "mean_diff_image_kc_cosine": 0.2927,
+    "separation_margin": 0.598
+  },
+  "experiment_c_associative_learning": {
+    "trained_before": {
+      "top_bright": {
+        "mean_valence_index": -0.5070852696477308,
+        "std_valence_index": 0.07912534308563494,
+        "mean_approach_rate_hz": 1.71875,
+        "mean_avoidance_rate_hz": 5.15625,
+        "mean_kc_active_fraction": 0.06074316519060455,
+        "mean_visual_kc_active_fraction": 0.11081560283687943,
+        "decisions": [
+          "avoid",
+          "avoid",
+          "avoid",
+          "avoid"
+        ]
+      },
+      "bottom_bright": {
+        "mean_valence_index": -0.3582426937493851,
+        "std_valence_index": 0.025567714626771387,
+        "mean_approach_rate_hz": 1.953125,
+        "mean_avoidance_rate_hz": 4.140625,
+        "mean_kc_active_fraction": 0.0725837504813246,
+        "mean_visual_kc_active_fraction": 0.05319148936170213,
+        "decisions": [
+          "avoid",
+          "avoid",
+          "avoid",
+          "avoid"
+        ]
+      }
+    },
+    "trained_after": {
+      "top_bright": {
+        "mean_valence_index": -0.11818178234711832,
+        "std_valence_index": 0.04723773303610122,
+        "mean_approach_rate_hz": 1.484375,
+        "mean_avoidance_rate_hz": 1.875,
+        "mean_kc_active_fraction": 0.05592991913746631,
+        "mean_visual_kc_active_fraction": 0.09485815602836879,
+        "decisions": [
+          "avoid",
+          "avoid",
+          "avoid",
+          "avoid"
+        ]
+      },
+      "bottom_bright": {
+        "mean_valence_index": -0.3836950686045268,
+        "std_valence_index": 0.07804908852950411,
+        "mean_approach_rate_hz": 1.5625,
+        "mean_avoidance_rate_hz": 3.515625,
+        "mean_kc_active_fraction": 0.07142857142857142,
+        "mean_visual_kc_active_fraction": 0.05851063829787234,
+        "decisions": [
+          "avoid",
+          "avoid",
+          "avoid",
+          "avoid"
+        ]
+      }
+    },
+    "trained_valence_gap_before": -0.1488,
+    "trained_valence_gap_after": 0.2655,
+    "trained_learning_shift": 0.4144,
+    "control_before": {
+      "top_bright": {
+        "mean_valence_index": -0.5070852696477308,
+        "std_valence_index": 0.07912534308563494,
+        "mean_approach_rate_hz": 1.71875,
+        "mean_avoidance_rate_hz": 5.15625,
+        "mean_kc_active_fraction": 0.06074316519060455,
+        "mean_visual_kc_active_fraction": 0.11081560283687943,
+        "decisions": [
+          "avoid",
+          "avoid",
+          "avoid",
+          "avoid"
+        ]
+      },
+      "bottom_bright": {
+        "mean_valence_index": -0.3582426937493851,
+        "std_valence_index": 0.025567714626771387,
+        "mean_approach_rate_hz": 1.953125,
+        "mean_avoidance_rate_hz": 4.140625,
+        "mean_kc_active_fraction": 0.0725837504813246,
+        "mean_visual_kc_active_fraction": 0.05319148936170213,
+        "decisions": [
+          "avoid",
+          "avoid",
+          "avoid",
+          "avoid"
+        ]
+      }
+    },
+    "control_after": {
+      "top_bright": {
+        "mean_valence_index": -0.4936362938007813,
+        "std_valence_index": 0.024000687616487992,
+        "mean_approach_rate_hz": 1.796875,
+        "mean_avoidance_rate_hz": 5.3125,
+        "mean_kc_active_fraction": 0.06064690026954178,
+        "mean_visual_kc_active_fraction": 0.10283687943262412,
+        "decisions": [
+          "avoid",
+          "avoid",
+          "avoid",
+          "avoid"
+        ]
+      },
+      "bottom_bright": {
+        "mean_valence_index": -0.3024509263098906,
+        "std_valence_index": 0.08115816223432325,
+        "mean_approach_rate_hz": 1.953125,
+        "mean_avoidance_rate_hz": 3.671875,
+        "mean_kc_active_fraction": 0.06459376203311513,
+        "mean_visual_kc_active_fraction": 0.05141843971631205,
+        "decisions": [
+          "avoid",
+          "avoid",
+          "avoid",
+          "avoid"
+        ]
+      }
+    },
+    "control_valence_gap_before": -0.1488,
+    "control_valence_gap_after": -0.1912,
+    "control_learning_shift": -0.0423,
+    "n_depressed_kc_mbon_synapses": 5070,
+    "mean_plastic_efficacy_after": 0.90215,
+    "min_plastic_efficacy_after": 0.05,
+    "training_history": [
+      {
+        "trial": 1,
+        "stimulus_label": "top_bright",
+        "target_valence": "reward",
+        "pre_feedback_valence_index": -0.5384614721893574,
+        "approach_rate_hz": 1.875,
+        "avoidance_rate_hz": 6.25,
+        "kc_active_fraction": 0.0673854447439353,
+        "visual_kc_active_fraction": 0.14184397163120568,
+        "apl_spikes": 43,
+        "dan_spikes_delivered": 3008,
+        "mean_efficacy_delta": 0.017139933673541875
+      },
+      {
+        "trial": 1,
+        "stimulus_label": "bottom_bright",
+        "target_valence": "punishment",
+        "pre_feedback_valence_index": -0.42857133061226727,
+        "approach_rate_hz": 1.25,
+        "avoidance_rate_hz": 3.125,
+        "kc_active_fraction": 0.0693107431651906,
+        "visual_kc_active_fraction": 0.07801418439716312,
+        "apl_spikes": 47,
+        "dan_spikes_delivered": 183,
+        "mean_efficacy_delta": 0.014348633497292942
+      },
+      {
+        "trial": 2,
+        "stimulus_label": "bottom_bright",
+        "target_valence": "punishment",
+        "pre_feedback_valence_index": -0.36363631074380937,
+        "approach_rate_hz": 2.1875,
+        "avoidance_rate_hz": 4.6875,
+        "kc_active_fraction": 0.07701193685021178,
+        "visual_kc_active_fraction": 0.05319148936170213,
+        "apl_spikes": 47,
+        "dan_spikes_delivered": 210,
+        "mean_efficacy_delta": 0.009573251878559366
+      },
+      {
+        "trial": 2,
+        "stimulus_label": "top_bright",
+        "target_valence": "reward",
+        "pre_feedback_valence_index": -0.33333326222223736,
+        "approach_rate_hz": 1.5625,
+        "avoidance_rate_hz": 3.125,
+        "kc_active_fraction": 0.0627647285329226,
+        "visual_kc_active_fraction": 0.11702127659574468,
+        "apl_spikes": 46,
+        "dan_spikes_delivered": 2975,
+        "mean_efficacy_delta": 0.007985538448711195
+      },
+      {
+        "trial": 3,
+        "stimulus_label": "top_bright",
+        "target_valence": "reward",
+        "pre_feedback_valence_index": -0.2727271933884528,
+        "approach_rate_hz": 1.25,
+        "avoidance_rate_hz": 2.1875,
+        "kc_active_fraction": 0.05968425105891413,
+        "visual_kc_active_fraction": 0.13120567375886524,
+        "apl_spikes": 43,
+        "dan_spikes_delivered": 3028,
+        "mean_efficacy_delta": 0.006414820932673637
+      },
+      {
+        "trial": 3,
+        "stimulus_label": "bottom_bright",
+        "target_valence": "punishment",
+        "pre_feedback_valence_index": -0.3333332740740846,
+        "approach_rate_hz": 1.875,
+        "avoidance_rate_hz": 3.75,
+        "kc_active_fraction": 0.06777050442818637,
+        "visual_kc_active_fraction": 0.05319148936170213,
+        "apl_spikes": 47,
+        "dan_spikes_delivered": 160,
+        "mean_efficacy_delta": 0.005887658842162233
+      },
+      {
+        "trial": 4,
+        "stimulus_label": "bottom_bright",
+        "target_valence": "punishment",
+        "pre_feedback_valence_index": -0.124999975000005,
+        "approach_rate_hz": 2.1875,
+        "avoidance_rate_hz": 2.8125,
+        "kc_active_fraction": 0.07547169811320754,
+        "visual_kc_active_fraction": 0.06028368794326241,
+        "apl_spikes": 44,
+        "dan_spikes_delivered": 210,
+        "mean_efficacy_delta": 0.00449438915617477
+      },
+      {
+        "trial": 4,
+        "stimulus_label": "top_bright",
+        "target_valence": "reward",
+        "pre_feedback_valence_index": 0.11111107160495232,
+        "approach_rate_hz": 1.5625,
+        "avoidance_rate_hz": 1.25,
+        "kc_active_fraction": 0.07547169811320754,
+        "visual_kc_active_fraction": 0.09574468085106383,
+        "apl_spikes": 48,
+        "dan_spikes_delivered": 3101,
+        "mean_efficacy_delta": 0.007047408944975463
+      },
+      {
+        "trial": 5,
+        "stimulus_label": "top_bright",
+        "target_valence": "reward",
+        "pre_feedback_valence_index": 0.0,
+        "approach_rate_hz": 2.1875,
+        "avoidance_rate_hz": 2.1875,
+        "kc_active_fraction": 0.06777050442818637,
+        "visual_kc_active_fraction": 0.13829787234042554,
+        "apl_spikes": 45,
+        "dan_spikes_delivered": 2976,
+        "mean_efficacy_delta": 0.004382104346124929
+      },
+      {
+        "trial": 5,
+        "stimulus_label": "bottom_bright",
+        "target_valence": "punishment",
+        "pre_feedback_valence_index": -0.124999975000005,
+        "approach_rate_hz": 2.1875,
+        "avoidance_rate_hz": 2.8125,
+        "kc_active_fraction": 0.053138236426646134,
+        "visual_kc_active_fraction": 0.06028368794326241,
+        "apl_spikes": 44,
+        "dan_spikes_delivered": 184,
+        "mean_efficacy_delta": 0.0026704057596969332
+      },
+      {
+        "trial": 6,
+        "stimulus_label": "bottom_bright",
+        "target_valence": "punishment",
+        "pre_feedback_valence_index": -0.1428571102040891,
+        "approach_rate_hz": 1.875,
+        "avoidance_rate_hz": 2.5,
+        "kc_active_fraction": 0.05429341547939931,
+        "visual_kc_active_fraction": 0.05673758865248227,
+        "apl_spikes": 45,
+        "dan_spikes_delivered": 209,
+        "mean_efficacy_delta": 0.0025841536192344585
+      },
+      {
+        "trial": 6,
+        "stimulus_label": "top_bright",
+        "target_valence": "reward",
+        "pre_feedback_valence_index": 0.0,
+        "approach_rate_hz": 0.9375,
+        "avoidance_rate_hz": 0.9375,
+        "kc_active_fraction": 0.06854062379668849,
+        "visual_kc_active_fraction": 0.08865248226950355,
+        "apl_spikes": 44,
+        "dan_spikes_delivered": 2958,
+        "mean_efficacy_delta": 0.003747966845970292
+      },
+      {
+        "trial": 7,
+        "stimulus_label": "top_bright",
+        "target_valence": "reward",
+        "pre_feedback_valence_index": -0.0909090644628176,
+        "approach_rate_hz": 1.5625,
+        "avoidance_rate_hz": 1.875,
+        "kc_active_fraction": 0.06507508663842895,
+        "visual_kc_active_fraction": 0.1099290780141844,
+        "apl_spikes": 45,
+        "dan_spikes_delivered": 2952,
+        "mean_efficacy_delta": 0.002693371916112059
+      },
+      {
+        "trial": 7,
+        "stimulus_label": "bottom_bright",
+        "target_valence": "punishment",
+        "pre_feedback_valence_index": 0.0,
+        "approach_rate_hz": 1.5625,
+        "avoidance_rate_hz": 1.5625,
+        "kc_active_fraction": 0.058144012321909896,
+        "visual_kc_active_fraction": 0.06382978723404255,
+        "apl_spikes": 44,
+        "dan_spikes_delivered": 177,
+        "mean_efficacy_delta": 0.0019397784031778616
+      },
+      {
+        "trial": 8,
+        "stimulus_label": "bottom_bright",
+        "target_valence": "punishment",
+        "pre_feedback_valence_index": -0.411764628373717,
+        "approach_rate_hz": 1.5625,
+        "avoidance_rate_hz": 3.75,
+        "kc_active_fraction": 0.0712360415864459,
+        "visual_kc_active_fraction": 0.07092198581560284,
+        "apl_spikes": 48,
+        "dan_spikes_delivered": 207,
+        "mean_efficacy_delta": 0.0030658192298224965
+      },
+      {
+        "trial": 8,
+        "stimulus_label": "top_bright",
+        "target_valence": "reward",
+        "pre_feedback_valence_index": 0.0,
+        "approach_rate_hz": 0.9375,
+        "avoidance_rate_hz": 0.9375,
+        "kc_active_fraction": 0.05467847516365037,
+        "visual_kc_active_fraction": 0.11347517730496454,
+        "apl_spikes": 45,
+        "dan_spikes_delivered": 3032,
+        "mean_efficacy_delta": 0.0018508998612221763
+      }
+    ],
+    "control_history": [
+      {
+        "trial": 1,
+        "stimulus_label": "top_bright",
+        "target_valence": "neutral",
+        "pre_feedback_valence_index": -0.5384614721893574,
+        "approach_rate_hz": 1.875,
+        "avoidance_rate_hz": 6.25,
+        "kc_active_fraction": 0.0673854447439353,
+        "visual_kc_active_fraction": 0.14184397163120568,
+        "apl_spikes": 43,
+        "dan_spikes_delivered": 4,
+        "mean_efficacy_delta": 0.0018967887320140671
+      },
+      {
+        "trial": 1,
+        "stimulus_label": "bottom_bright",
+        "target_valence": "neutral",
+        "pre_feedback_valence_index": -0.2222221827160564,
+        "approach_rate_hz": 2.1875,
+        "avoidance_rate_hz": 3.4375,
+        "kc_active_fraction": 0.05737389295340778,
+        "visual_kc_active_fraction": 0.04609929078014184,
+        "apl_spikes": 44,
+        "dan_spikes_delivered": 3,
+        "mean_efficacy_delta": 0.0018070430060011182
+      },
+      {
+        "trial": 2,
+        "stimulus_label": "bottom_bright",
+        "target_valence": "neutral",
+        "pre_feedback_valence_index": -0.24999995000001,
+        "approach_rate_hz": 1.875,
+        "avoidance_rate_hz": 3.125,
+        "kc_active_fraction": 0.06777050442818637,
+        "visual_kc_active_fraction": 0.05319148936170213,
+        "apl_spikes": 47,
+        "dan_spikes_delivered": 3,
+        "mean_efficacy_delta": 0.0009150111575078494
+      },
+      {
+        "trial": 2,
+        "stimulus_label": "top_bright",
+        "target_valence": "neutral",
+        "pre_feedback_valence_index": -0.4999999333333422,
+        "approach_rate_hz": 1.875,
+        "avoidance_rate_hz": 5.625,
+        "kc_active_fraction": 0.07431651906045438,
+        "visual_kc_active_fraction": 0.1099290780141844,
+        "apl_spikes": 45,
+        "dan_spikes_delivered": 4,
+        "mean_efficacy_delta": 0.0012141023319282701
+      },
+      {
+        "trial": 3,
+        "stimulus_label": "top_bright",
+        "target_valence": "neutral",
+        "pre_feedback_valence_index": -0.6296295550068676,
+        "approach_rate_hz": 1.5625,
+        "avoidance_rate_hz": 6.875,
+        "kc_active_fraction": 0.06700038505968425,
+        "visual_kc_active_fraction": 0.11347517730496454,
+        "apl_spikes": 46,
+        "dan_spikes_delivered": 5,
+        "mean_efficacy_delta": 0.0007170503145604443
+      },
+      {
+        "trial": 3,
+        "stimulus_label": "bottom_bright",
+        "target_valence": "neutral",
+        "pre_feedback_valence_index": -0.24999995000001,
+        "approach_rate_hz": 1.875,
+        "avoidance_rate_hz": 3.125,
+        "kc_active_fraction": 0.0673854447439353,
+        "visual_kc_active_fraction": 0.04609929078014184,
+        "apl_spikes": 46,
+        "dan_spikes_delivered": 5,
+        "mean_efficacy_delta": 0.0007512514189869589
+      },
+      {
+        "trial": 4,
+        "stimulus_label": "bottom_bright",
+        "target_valence": "neutral",
+        "pre_feedback_valence_index": -0.29411759169551216,
+        "approach_rate_hz": 1.875,
+        "avoidance_rate_hz": 3.4375,
+        "kc_active_fraction": 0.05968425105891413,
+        "visual_kc_active_fraction": 0.07092198581560284,
+        "apl_spikes": 46,
+        "dan_spikes_delivered": 4,
+        "mean_efficacy_delta": 0.0005684891636648274
+      },
+      {
+        "trial": 4,
+        "stimulus_label": "top_bright",
+        "target_valence": "neutral",
+        "pre_feedback_valence_index": -0.5384614721893574,
+        "approach_rate_hz": 1.875,
+        "avoidance_rate_hz": 6.25,
+        "kc_active_fraction": 0.07470157874470543,
+        "visual_kc_active_fraction": 0.11702127659574468,
+        "apl_spikes": 47,
+        "dan_spikes_delivered": 4,
+        "mean_efficacy_delta": 0.0006324182945275311
+      },
+      {
+        "trial": 5,
+        "stimulus_label": "top_bright",
+        "target_valence": "neutral",
+        "pre_feedback_valence_index": -0.5999999232000098,
+        "approach_rate_hz": 1.5625,
+        "avoidance_rate_hz": 6.25,
+        "kc_active_fraction": 0.05275317674239507,
+        "visual_kc_active_fraction": 0.1347517730496454,
+        "apl_spikes": 42,
+        "dan_spikes_delivered": 3,
+        "mean_efficacy_delta": 0.0002795354093314505
+      },
+      {
+        "trial": 5,
+        "stimulus_label": "bottom_bright",
+        "target_valence": "neutral",
+        "pre_feedback_valence_index": -0.2857142204081782,
+        "approach_rate_hz": 1.5625,
+        "avoidance_rate_hz": 2.8125,
+        "kc_active_fraction": 0.06854062379668849,
+        "visual_kc_active_fraction": 0.04609929078014184,
+        "apl_spikes": 46,
+        "dan_spikes_delivered": 4,
+        "mean_efficacy_delta": 0.0005631711109279955
+      },
+      {
+        "trial": 6,
+        "stimulus_label": "bottom_bright",
+        "target_valence": "neutral",
+        "pre_feedback_valence_index": -0.5294116650519218,
+        "approach_rate_hz": 1.25,
+        "avoidance_rate_hz": 4.0625,
+        "kc_active_fraction": 0.07701193685021178,
+        "visual_kc_active_fraction": 0.05673758865248227,
+        "apl_spikes": 50,
+        "dan_spikes_delivered": 4,
+        "mean_efficacy_delta": 0.0005237838159639445
+      },
+      {
+        "trial": 6,
+        "stimulus_label": "top_bright",
+        "target_valence": "neutral",
+        "pre_feedback_valence_index": -0.5862068318668324,
+        "approach_rate_hz": 1.875,
+        "avoidance_rate_hz": 7.1875,
+        "kc_active_fraction": 0.06661532537543319,
+        "visual_kc_active_fraction": 0.12411347517730496,
+        "apl_spikes": 46,
+        "dan_spikes_delivered": 4,
+        "mean_efficacy_delta": 0.0004400119856631816
+      },
+      {
+        "trial": 7,
+        "stimulus_label": "top_bright",
+        "target_valence": "neutral",
+        "pre_feedback_valence_index": -0.4814814244170164,
+        "approach_rate_hz": 2.1875,
+        "avoidance_rate_hz": 6.25,
+        "kc_active_fraction": 0.06314978821717367,
+        "visual_kc_active_fraction": 0.09574468085106383,
+        "apl_spikes": 45,
+        "dan_spikes_delivered": 3,
+        "mean_efficacy_delta": 0.00029506147301545287
+      },
+      {
+        "trial": 7,
+        "stimulus_label": "bottom_bright",
+        "target_valence": "neutral",
+        "pre_feedback_valence_index": -0.2857142204081782,
+        "approach_rate_hz": 1.5625,
+        "avoidance_rate_hz": 2.8125,
+        "kc_active_fraction": 0.06815556411243742,
+        "visual_kc_active_fraction": 0.031914893617021274,
+        "apl_spikes": 47,
+        "dan_spikes_delivered": 5,
+        "mean_efficacy_delta": 0.0004241409104846288
+      },
+      {
+        "trial": 8,
+        "stimulus_label": "bottom_bright",
+        "target_valence": "neutral",
+        "pre_feedback_valence_index": -0.052631570083103985,
+        "approach_rate_hz": 2.8125,
+        "avoidance_rate_hz": 3.125,
+        "kc_active_fraction": 0.07200616095494802,
+        "visual_kc_active_fraction": 0.024822695035460994,
+        "apl_spikes": 47,
+        "dan_spikes_delivered": 5,
+        "mean_efficacy_delta": 0.0004418035603103298
+      },
+      {
+        "trial": 8,
+        "stimulus_label": "top_bright",
+        "target_valence": "neutral",
+        "pre_feedback_valence_index": -0.4074073591220908,
+        "approach_rate_hz": 2.5,
+        "avoidance_rate_hz": 5.9375,
+        "kc_active_fraction": 0.06083943011166731,
+        "visual_kc_active_fraction": 0.09929078014184398,
+        "apl_spikes": 45,
+        "dan_spikes_delivered": 4,
+        "mean_efficacy_delta": 0.0003067543323796492
+      }
+    ]
+  },
+  "experiment_d_persistent_memory": {
+    "checkpoint_npz": "/home/antigravity/SiyabongaDlamini/DROSOPHILA/digital_drosophila/memory/checkpoints/flywire_v783_visual_mb_trained.npz",
+    "checkpoint_meta": "/home/antigravity/SiyabongaDlamini/DROSOPHILA/digital_drosophila/memory/checkpoints/flywire_v783_visual_mb_trained.json",
+    "naive_restart_before_load": {
+      "top_bright": {
+        "mean_valence_index": -0.49275354100820556,
+        "std_valence_index": 0.010247913306181982,
+        "mean_approach_rate_hz": 1.5625,
+        "mean_avoidance_rate_hz": 4.583333333333333,
+        "mean_kc_active_fraction": 0.05403670902323193,
+        "mean_visual_kc_active_fraction": 0.09219858156028367,
+        "decisions": [
+          "avoid",
+          "avoid",
+          "avoid"
+        ]
+      },
+      "bottom_bright": {
+        "mean_valence_index": -0.32222215881482746,
+        "std_valence_index": 0.01571347313168898,
+        "mean_approach_rate_hz": 1.7708333333333333,
+        "mean_avoidance_rate_hz": 3.4375,
+        "mean_kc_active_fraction": 0.06879733025285585,
+        "mean_visual_kc_active_fraction": 0.05319148936170213,
+        "decisions": [
+          "avoid",
+          "avoid",
+          "avoid"
+        ]
+      }
+    },
+    "restored_after_load": {
+      "top_bright": {
+        "mean_valence_index": -0.16818177168045395,
+        "std_valence_index": 0.10153773442000304,
+        "mean_approach_rate_hz": 1.328125,
+        "mean_avoidance_rate_hz": 1.953125,
+        "mean_kc_active_fraction": 0.058144012321909896,
+        "mean_visual_kc_active_fraction": 0.11170212765957446,
+        "decisions": [
+          "avoid",
+          "avoid",
+          "neutral",
+          "avoid"
+        ]
+      },
+      "bottom_bright": {
+        "mean_valence_index": -0.2534721749845771,
+        "std_valence_index": 0.14645204098819356,
+        "mean_approach_rate_hz": 1.875,
+        "mean_avoidance_rate_hz": 3.28125,
+        "mean_kc_active_fraction": 0.06449749711205237,
+        "mean_visual_kc_active_fraction": 0.05585106382978723,
+        "decisions": [
+          "avoid",
+          "avoid",
+          "avoid",
+          "avoid"
+        ]
+      }
+    },
+    "restored_valence_gap": 0.0853,
+    "synaptic_efficacy_exact_max_diff": 0.0
+  },
+  "experiment_e_pattern_choice_game": {
+    "summary": {
+      "n_rounds": 16,
+      "overall_accuracy": 0.6875,
+      "first_half_accuracy": 0.625,
+      "second_half_accuracy": 0.75,
+      "mean_valence_good": -0.052158135617451966,
+      "mean_valence_bad": -0.4264566828145484
+    },
+    "rounds": [
+      {
+        "round_num": 1,
+        "cue_label": "left_bright",
+        "optimal_action": "approach",
+        "brain_action": "avoid",
+        "valence_index": -0.5151514651974337,
+        "correct": false,
+        "feedback_delivered": "reward",
+        "mean_efficacy_delta": 0.01963846651548576
+      },
+      {
+        "round_num": 2,
+        "cue_label": "right_bright",
+        "optimal_action": "avoid",
+        "brain_action": "avoid",
+        "valence_index": -0.374999925000015,
+        "correct": true,
+        "feedback_delivered": "punishment",
+        "mean_efficacy_delta": 0.010837243289841435
+      },
+      {
+        "round_num": 3,
+        "cue_label": "left_bright",
+        "optimal_action": "approach",
+        "brain_action": "avoid",
+        "valence_index": -0.05882351833910243,
+        "correct": false,
+        "feedback_delivered": "reward",
+        "mean_efficacy_delta": 0.01212704900299189
+      },
+      {
+        "round_num": 4,
+        "cue_label": "right_bright",
+        "optimal_action": "avoid",
+        "brain_action": "avoid",
+        "valence_index": -0.47368413074793586,
+        "correct": true,
+        "feedback_delivered": "punishment",
+        "mean_efficacy_delta": 0.009226779594789193
+      },
+      {
+        "round_num": 5,
+        "cue_label": "left_bright",
+        "optimal_action": "approach",
+        "brain_action": "avoid",
+        "valence_index": -0.14285707755105026,
+        "correct": false,
+        "feedback_delivered": "reward",
+        "mean_efficacy_delta": 0.008589676652643543
+      },
+      {
+        "round_num": 6,
+        "cue_label": "right_bright",
+        "optimal_action": "avoid",
+        "brain_action": "avoid",
+        "valence_index": -0.47368413074793586,
+        "correct": true,
+        "feedback_delivered": "punishment",
+        "mean_efficacy_delta": 0.006610463665304072
+      },
+      {
+        "round_num": 7,
+        "cue_label": "left_bright",
+        "optimal_action": "approach",
+        "brain_action": "approach",
+        "valence_index": 0.0,
+        "correct": true,
+        "feedback_delivered": "reward",
+        "mean_efficacy_delta": 0.003795046694551582
+      },
+      {
+        "round_num": 8,
+        "cue_label": "right_bright",
+        "optimal_action": "avoid",
+        "brain_action": "avoid",
+        "valence_index": -0.49999990000002,
+        "correct": true,
+        "feedback_delivered": "punishment",
+        "mean_efficacy_delta": 0.0036508189212835864
+      },
+      {
+        "round_num": 9,
+        "cue_label": "right_bright",
+        "optimal_action": "avoid",
+        "brain_action": "avoid",
+        "valence_index": -0.2857142204081782,
+        "correct": true,
+        "feedback_delivered": "punishment",
+        "mean_efficacy_delta": 0.0017889595517840782
+      },
+      {
+        "round_num": 10,
+        "cue_label": "left_bright",
+        "optimal_action": "approach",
+        "brain_action": "avoid",
+        "valence_index": -0.1428571102040891,
+        "correct": false,
+        "feedback_delivered": "reward",
+        "mean_efficacy_delta": 0.0045805849460891284
+      },
+      {
+        "round_num": 11,
+        "cue_label": "left_bright",
+        "optimal_action": "approach",
+        "brain_action": "approach",
+        "valence_index": 0.19999993600002047,
+        "correct": true,
+        "feedback_delivered": "reward",
+        "mean_efficacy_delta": 0.004790280086105812
+      },
+      {
+        "round_num": 12,
+        "cue_label": "right_bright",
+        "optimal_action": "avoid",
+        "brain_action": "avoid",
+        "valence_index": -0.42857133061226727,
+        "correct": true,
+        "feedback_delivered": "punishment",
+        "mean_efficacy_delta": 0.0030366220930779096
+      },
+      {
+        "round_num": 13,
+        "cue_label": "left_bright",
+        "optimal_action": "approach",
+        "brain_action": "avoid",
+        "valence_index": -0.0909090644628176,
+        "correct": false,
+        "feedback_delivered": "reward",
+        "mean_efficacy_delta": 0.003617941721812395
+      },
+      {
+        "round_num": 14,
+        "cue_label": "left_bright",
+        "optimal_action": "approach",
+        "brain_action": "approach",
+        "valence_index": 0.33333321481485695,
+        "correct": true,
+        "feedback_delivered": "reward",
+        "mean_efficacy_delta": 0.0042049289362430815
+      },
+      {
+        "round_num": 15,
+        "cue_label": "right_bright",
+        "optimal_action": "avoid",
+        "brain_action": "avoid",
+        "valence_index": -0.49999990000002,
+        "correct": true,
+        "feedback_delivered": "punishment",
+        "mean_efficacy_delta": 0.002708583336121066
+      },
+      {
+        "round_num": 16,
+        "cue_label": "right_bright",
+        "optimal_action": "avoid",
+        "brain_action": "avoid",
+        "valence_index": -0.374999925000015,
+        "correct": true,
+        "feedback_delivered": "punishment",
+        "mean_efficacy_delta": 0.0016479187229650146
+      }
+    ]
+  },
+  "experiment_f_rule_learning": {
+    "n_train_exemplars": 6,
+    "n_unseen_test_exemplars": 4,
+    "n_epochs": 2,
+    "unseen_positive_valence_before": -0.7571,
+    "unseen_negative_valence_before": -0.2311,
+    "unseen_rule_gap_before": -0.5261,
+    "unseen_positive_valence_after": -0.119,
+    "unseen_negative_valence_after": -0.0833,
+    "unseen_rule_gap_after": -0.0357,
+    "rule_transfer_gain": 0.4904
+  },
+  "experiment_g_generalization": {
+    "noisy_eval": {
+      "noisy_top_bright": {
+        "mean_valence_index": 0.12499990000008,
+        "std_valence_index": 0.23891211208999721,
+        "mean_approach_rate_hz": 0.9375,
+        "mean_avoidance_rate_hz": 0.78125,
+        "mean_kc_active_fraction": 0.037543319214478246,
+        "mean_visual_kc_active_fraction": 0.06648936170212766,
+        "decisions": [
+          "neutral",
+          "avoid",
+          "approach",
+          "approach"
+        ]
+      },
+      "noisy_bottom_bright": {
+        "mean_valence_index": -0.04999996800002048,
+        "std_valence_index": 0.0866024849528535,
+        "mean_approach_rate_hz": 0.9375,
+        "mean_avoidance_rate_hz": 1.015625,
+        "mean_kc_active_fraction": 0.04399306892568348,
+        "mean_visual_kc_active_fraction": 0.03546099290780142,
+        "decisions": [
+          "neutral",
+          "neutral",
+          "avoid",
+          "neutral"
+        ]
+      }
+    },
+    "noisy_valence_gap": 0.175
+  }
+}

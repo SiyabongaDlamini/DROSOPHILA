@@ -1,0 +1,22 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# Large raw/processed biological datasets (reproducibly fetched via downloader)
+digital_drosophila/data/raw/*
+!digital_drosophila/data/raw/.gitkeep
+digital_drosophila/data/processed/*
+!digital_drosophila/data/processed/.gitkeep
+
+# Runtime artifacts / checkpoints / logs
+digital_drosophila/memory/checkpoints/*.npz
+digital_drosophila/memory/checkpoints/*.json
+digital_drosophila/experiments/logs/*.jsonl
+digital_drosophila/visualization/outputs/*.png
+.DS_Store

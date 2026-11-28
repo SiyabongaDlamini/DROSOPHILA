@@ -1,0 +1,138 @@
+"""Scientific visualization generator for Digital Drosophila experiments."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+
+DEFAULT_OUTPUT_DIR = Path(__file__).resolve().parent / "outputs"
+
+
+def plot_benchmark_summary(
+    benchmark_json: Path,
+    output_dir: Path = DEFAULT_OUTPUT_DIR,
+) -> Path:
+    """Render a 4-panel scientific summary figure from real measured benchmark_results.json."""
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    data = json.loads(Path(benchmark_json).read_text(encoding="utf-8"))
+
+    fig, axes = plt.subplots(2, 2, figsize=(13, 9), dpi=150)
+    fig.suptitle(
+        "Project Digital Drosophila — Real FlyWire v783 Visual-MB Biological Learning Results",
+        fontsize=13,
+        fontweight="bold",
+        y=0.98,
+    )
+
+    # Panel 1: Experiment C learning curve (Valence Index across conditioning trials)
+    ax = axes[0, 0]
+    hist = data["experiment_c_associative_learning"]["training_history"]
+    ctrl = data["experiment_c_associative_learning"]["control_history"]
+    rew_t = [r["trial"] for r in hist if r["stimulus_label"] == "top_bright"]
+    rew_v = [r["pre_feedback_valence_index"] for r in hist if r["stimulus_label"] == "top_bright"]
+    pun_t = [r["trial"] for r in hist if r["stimulus_label"] == "bottom_bright"]
+    pun_v = [r["pre_feedback_valence_index"] for r in hist if r["stimulus_label"] == "bottom_bright"]
+    c_rew_v = [r["pre_feedback_valence_index"] for r in ctrl if r["stimulus_label"] == "top_bright"]
+    c_pun_v = [r["pre_feedback_valence_index"] for r in ctrl if r["stimulus_label"] == "bottom_bright"]
+
+    ax.plot(rew_t, rew_v, "o-", color="#1b9e77", lw=2.2, label="Rewarded (PAM) pattern")
+    ax.plot(pun_t, pun_v, "s-", color="#d95f02", lw=2.2, label="Punished (PPL1) pattern")
+    ax.plot(rew_t, c_rew_v, "--", color="#1b9e77", alpha=0.45, label="No-DA control (top)")
+    ax.plot(pun_t, c_pun_v, "--", color="#d95f02", alpha=0.45, label="No-DA control (bottom)")
+    ax.axhline(0.0, color="#666666", lw=0.8, ls=":")
+    ax.set_title("Exp C: Dopamine-Gated Associative Conditioning")
+    ax.set_xlabel("Conditioning Trial")
+    ax.set_ylabel("MBON Biological Valence Index V")
+    ax.legend(fontsize=8, loc="best")
+    ax.grid(alpha=0.25)
+
+    # Panel 2: Before vs After vs Control vs Persistent Restart vs Noisy Generalization
+    ax = axes[0, 1]
+    exp_c = data["experiment_c_associative_learning"]
+    exp_d = data["experiment_d_persistent_memory"]
+    exp_g = data["experiment_g_generalization"]
+    labels = [
+        "Trained\nBefore",
+        "Trained\nAfter",
+        "No-DA\nControl",
+        "Restart\nReloaded",
+        "Unseen\nNoisy",
+    ]
+    gaps = [
+        exp_c["trained_valence_gap_before"],
+        exp_c["trained_valence_gap_after"],
+        exp_c["control_valence_gap_after"],
+        exp_d["restored_valence_gap"],
+        exp_g["noisy_valence_gap"],
+    ]
+    colors = ["#8da0cb", "#1b9e77", "#999999", "#66a61e", "#e7298a"]
+    bars = ax.bar(labels, gaps, color=colors, edgecolor="#222222", linewidth=0.8)
+    ax.axhline(0.0, color="#333333", lw=0.9)
+    for bar, val in zip(bars, gaps):
+        ax.text(
+            bar.get_x() + bar.get_width() / 2,
+            val + (0.015 if val >= 0 else -0.018),
+            f"{val:+.3f}",
+            ha="center",
+            va="bottom" if val >= 0 else "top",
+            fontsize=8.5,
+            fontweight="bold",
+        )
+    ax.set_ylim(min(gaps) - 0.09, max(gaps) + 0.09)
+    ax.set_title("Exp C/D/G: Valence Separation Gap (V_rewarded - V_punished)")
+    ax.set_ylabel("MBON Valence Gap ΔV")
+    ax.grid(axis="y", alpha=0.25)
+
+    # Panel 3: Experiment A & B Visual KC Sparsity + Same vs Diff Cosine Similarity
+    ax = axes[1, 0]
+    exp_b = data["experiment_b_image_matching"]
+    match_labels = ["Same Image\n(Repeat Trials)", "Different Images\n(Distinct Patterns)"]
+    match_vals = [
+        exp_b["mean_same_image_kc_cosine"],
+        exp_b["mean_diff_image_kc_cosine"],
+    ]
+    bars2 = ax.bar(match_labels, match_vals, color=["#386cb0", "#fdc086"], edgecolor="#222222", width=0.5)
+    for bar, val in zip(bars2, match_vals):
+        ax.text(
+            bar.get_x() + bar.get_width() / 2,
+            val + 0.02,
+            f"{val:.3f}",
+            ha="center",
+            fontsize=9,
+            fontweight="bold",
+        )
+    ax.set_ylim(0, 1.12)
+    ax.set_title("Exp B: Real Visual Kenyon Cell Population Cosine Similarity")
+    ax.set_ylabel("Cosine Similarity (282 Visual KCs)")
+    ax.grid(axis="y", alpha=0.25)
+
+    # Panel 4: Experiment E Closed-Loop Pattern Choice Game cumulative accuracy
+    ax = axes[1, 1]
+    rounds = data["experiment_e_pattern_choice_game"]["rounds"]
+    r_nums = [r["round_num"] for r in rounds]
+    cum_acc = np.cumsum([1 if r["correct"] else 0 for r in rounds]) / np.arange(1, len(rounds) + 1)
+    # 4-round rolling accuracy
+    corr_arr = np.array([1.0 if r["correct"] else 0.0 for r in rounds])
+    rolling = [float(np.mean(corr_arr[max(0, i - 3): i + 1])) for i in range(len(corr_arr))]
+
+    ax.plot(r_nums, cum_acc * 100, "o-", color="#7570b3", lw=2.0, label="Cumulative Accuracy (%)")
+    ax.plot(r_nums, np.array(rolling) * 100, "s--", color="#e6ab02", lw=1.8, label="4-Round Rolling Accuracy (%)")
+    ax.axhline(50.0, color="#888888", lw=1.0, ls=":", label="Chance (50%)")
+    ax.set_ylim(0, 108)
+    ax.set_title("Exp E: Closed-Loop Visual Choice Game (Real PAM/PPL1 Feedback)")
+    ax.set_xlabel("Game Round")
+    ax.set_ylabel("Accuracy (%)")
+    ax.legend(fontsize=8, loc="lower right")
+    ax.grid(alpha=0.25)
+
+    plt.tight_layout(rect=[0, 0, 1, 0.95])
+    out_path = output_dir / "digital_drosophila_benchmarks.png"
+    fig.savefig(out_path)
+    plt.close(fig)
+    return out_path

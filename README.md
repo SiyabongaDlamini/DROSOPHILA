@@ -1,0 +1,72 @@
+# Project Digital Drosophila
+
+**Building a Learning Biological Intelligence Platform From the Real Adult *Drosophila melanogaster* Brain (FlyWire v783)**
+
+Project Digital Drosophila uses the real, proofread adult fruit fly whole-brain connectome (**FlyWire FAFB v783**, 139,255 neurons, >15M directed synaptic connections) as the unmodified biological computational core and builds a two-way human-to-brain communication, sensory encoding, biological dopaminergic learning, output decoding, and persistent memory platform around it.
+
+## Fundamental Principles
+
+1. **Preserve the Original Brain:** All neurons (`root_id`), directed connections, anatomical synapse counts, and verified neurotransmitter signs come verbatim from FlyWire v783 (`Zenodo 10676866` + `flyconnectome/flywire_annotations`). No synthetic neurons, no invented connections, no conventional deep learning / backpropagation replacement.
+2. **Strict Separation of Anatomy, Efficacy, and State:**
+   - **Immutable Anatomy:** `digital_drosophila/data/raw/` (checksummed, read-only) & `digital_drosophila/connectome/`
+   - **Mutable Biological State & Synaptic Efficacy:** `digital_drosophila/biological_models/state.py` & `digital_drosophila/memory/checkpoints/` (SHA-256 connectome-fingerprinted)
+   - **External Experiment Logs & Decoding:** Strictly separated and auditable (`digital_drosophila/experiments/logs/`).
+3. **No Virtual Fly Body:** We focus strictly on digital perception, associative learning, memory, decision-making, games, and human-interactive outputs.
+4. **Scientific Integrity:** Every biophysical parameter, data limitation (including the Eckstein et al. 2024 EM neurotransmitter CNN artifact on Kenyon cells resolved via experimentally verified `known_nt`), and experimental measurement is documented with references and negative controls.
+
+## Architecture
+
+```text
+digital_drosophila/
+├── data/               # Automated MD5-verified FlyWire v783 downloader & dataset manifest
+├── connectome/         # Real FlyWire v783 loader, Visual-MB extractor, biological validator
+├── biological_models/  # Literature-grounded LIF & 3-factor MB plasticity parameters + state
+├── simulation/         # Event-sparse CSR LIF engine + reference Brian2 backend (Shiu 2024)
+├── sensory_encoding/   # Retinotopic ON/OFF visual encoder & symbolic sensory transducer
+├── communication/      # Two-way BrainInterface protocol (input -> spikes -> feedback -> readout)
+├── reinforcement/      # Biological PAM (reward) & PPL1 (punishment) DAN stimulation controller
+├── learning/           # 8-step associative conditioning harness + no-dopamine control
+├── memory/             # SHA-256 verified persistent biological state save/restore
+├── output_decoding/    # Transparent read-only Approach vs. Avoidance MBON valence decoder
+├── games/              # Experiment E: Closed-loop Pattern Choice Game
+├── experiments/        # End-to-end benchmark suite (Experiments A, B, C, D, E, G)
+├── user_interface/     # Interactive FastAPI + Web Workbench
+├── visualization/      # Publication-grade scientific benchmark plots
+├── tests/              # Automated pytest verification suite
+└── documentation/      # Comprehensive Technical Research Report
+```
+
+## Quickstart
+
+```bash
+# 1. Create environment & install dependencies
+uv venv .venv && uv pip install --python .venv/bin/python -e ".[dev]"
+
+# 2. Download and MD5-verify real FlyWire v783 core datasets (~155 MB)
+PYTHONPATH=. .venv/bin/python -m digital_drosophila.data.downloader --tier core
+
+# 3. Run full biological validation, Brian2 cross-validation, and Experiments A–E & G
+PYTHONPATH=. .venv/bin/python -m digital_drosophila.experiments.run_benchmarks
+
+# 4. Run automated verification suite
+PYTHONPATH=. .venv/bin/pytest -v
+
+# 5. Launch the interactive biological training platform
+PYTHONPATH=. .venv/bin/uvicorn digital_drosophila.user_interface.api:app --host 0.0.0.0 --port 8000
+```
+
+## Documentation
+
+- Full Technical Research Report (covering all 12 scientific & engineering topics + empirical results): [`digital_drosophila/documentation/RESEARCH_REPORT.md`](digital_drosophila/documentation/RESEARCH_REPORT.md)
+
+## Primary Scientific References
+
+- Dorkenwald et al. (2024). *Neuronal wiring diagram of an adult brain.* Nature 634:124–138. (`Zenodo 10676866`)
+- Schlegel et al. (2024). *Whole-brain annotation and multi-connectome cell typing of Drosophila.* Nature 634:139–152.
+- Matsliah et al. (2024). *Neuronal parts list and wiring diagram for a visual system.* Nature 634:166–180.
+- Shiu et al. (2024). *A Drosophila computational brain model reveals sensorimotor processing.* Nature 634:210–219.
+- Eckstein et al. (2024). *Neurotransmitter classification from electron microscopy images at synaptic sites in Drosophila melanogaster.* Cell 187:2574–2594.
+- Barnstedt et al. (2016). *Memory-relevant mushroom body output synapses are cholinergic.* Neuron 89:1237–1247.
+- Aso et al. (2014). *Mushroom body output neurons encode valence and guide memory-based action selection in Drosophila.* eLife 3:e04580.
+- Hige et al. (2015). *Heterosynaptic plasticity underlies aversive olfactory learning in Drosophila.* Neuron 88:985–998.
+- Handler et al. (2019). *Distinct dopamine receptor pathways underlie the temporal sensitivity of associative learning.* Cell 178:60–75.
