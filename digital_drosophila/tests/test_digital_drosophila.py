@@ -184,3 +184,55 @@ def test_bilateral_optic_mb_and_compartments() -> None:
     assert len(all_dan_ids) == len(set(all_dan_ids)), "Compartment DANs must be disjoint"
 
 
+def test_hybrid_graded_optic_lobe_and_api_mode() -> None:
+    """Verify the 12,965-neuron 3-hop FlyWire v783 graded optic lobe, fast CPU dynamics, and hybrid API mode."""
+    from digital_drosophila.connectome.loader import extract_bilateral_optic_mb_circuit
+    from digital_drosophila.connectome.optic_lobe import (
+        extract_graded_optic_lobe_circuit,
+        validate_graded_optic_lobe,
+    )
+    from digital_drosophila.sensory_encoding.graded_visual_encoder import GradedOpticVisualEncoder
+    from digital_drosophila.user_interface import api
+
+    mb_graph = extract_bilateral_optic_mb_circuit(use_cache=True)
+    optic_graph = extract_graded_optic_lobe_circuit(
+        mb_graph, min_hop2_synapses=5, min_hop3_synapses=15, use_cache=True
+    )
+    val = validate_graded_optic_lobe(optic_graph, mb_graph)
+    assert val["passed"] is True, f"Graded optic lobe validation failed: {val['checks']}"
+    assert optic_graph.n_neurons >= 10000
+    assert val["checks"]["layer2_vpn_bridge_matches_mb_visual_inputs"] is True
+    assert val["bridge_vpn_aligned_count"] == len(optic_graph.layer2_vpn_root_ids)
+
+    encoder = GradedOpticVisualEncoder(mb_graph, optic_graph)
+    patterns = make_benchmark_patterns(size=16)
+    enc_top = encoder.encode(patterns["top_bright"], label="top_bright")
+    assert encoder.last_response is not None
+    t_top = encoder.last_response.wall_time_ms
+    enc_bot = encoder.encode(patterns["bottom_bright"], label="bottom_bright")
+    assert encoder.last_response is not None
+    t_bot = encoder.last_response.wall_time_ms
+
+    assert t_top < 500.0 and t_bot < 500.0, f"Graded optic inference unexpectedly slow: {t_top:.1f}ms, {t_bot:.1f}ms"
+    assert len(enc_top.poisson_rate_map) > 50 and len(enc_bot.poisson_rate_map) > 50
+
+    # Verify top_bright vs bottom_bright elicit clearly distinct graded VPN rate vectors
+    all_keys = sorted(set(enc_top.poisson_rate_map) | set(enc_bot.poisson_rate_map))
+    v_top = np.array([enc_top.poisson_rate_map.get(k, 0.0) for k in all_keys], dtype=np.float64)
+    v_bot = np.array([enc_bot.poisson_rate_map.get(k, 0.0) for k in all_keys], dtype=np.float64)
+    cos = float(np.dot(v_top, v_bot) / (np.linalg.norm(v_top) * np.linalg.norm(v_bot) + 1e-12))
+    assert cos < 0.70, f"Graded optic VPN patterns should separate top vs bottom cleanly, got cosine={cos:.3f}"
+
+    # Verify hybrid API circuit mode switching and probe execution
+    status = api.api_switch_circuit_mode(api.CircuitModeRequest(mode="hybrid_graded_optic"))
+    assert status["circuit_mode"] == "hybrid_graded_optic"
+    assert status["validation_passed"] is True
+    assert "graded_optic_lobe" in status
+    assert status["graded_optic_lobe"]["n_neurons"] == optic_graph.n_neurons
+
+    probe = api.api_present(api.PatternRequest(pattern_name="top_bright", label="hybrid_probe", duration_ms=100.0))
+    assert probe["decoded"]["biological_measurement"]["visual_kc_active_fraction"] > 0.0
+    assert probe["decoded"]["biological_measurement"]["total_mbon_spikes"] > 0
+
+
+

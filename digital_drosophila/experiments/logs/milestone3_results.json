@@ -1,0 +1,525 @@
+{
+  "graded_optic_validation_passed": true,
+  "graded_optic_summary": {
+    "name": "flywire_v783_3hop_graded_optic_lobe",
+    "fingerprint": "d5fa863e8f007a2939ab76cb0d8051670412c7f3f0550445049daac42c4aa64f",
+    "n_neurons": 12965,
+    "n_edges": 684639,
+    "total_synapses": 2405338,
+    "layer0_early_optic_inputs": 6426,
+    "layer1_transmedullary_interneurons": 6087,
+    "layer2_vpn_bridge_outputs": 452
+  },
+  "bilateral_mb_summary": {
+    "name": "flywire_v783_bilateral_optic_mb",
+    "fingerprint": "6f1a5eeeef494054d0cc4cb741487bd58f2badf32e2f4ca3261258e557ab15c9",
+    "n_neurons": 7877,
+    "n_edges": 616952,
+    "total_synapses": 1830381,
+    "n_plastic_kc_mbon_edges": 62261,
+    "populations": {
+      "optic_inputs": 1740,
+      "visual_inputs": 452,
+      "olfactory_inputs": 295,
+      "all_kc_inputs": 2271,
+      "visual_kcs": 578,
+      "all_kcs": 5177,
+      "apl": 2,
+      "pam_dans": 307,
+      "ppl1_dans": 16,
+      "all_dans": 331,
+      "mbons": 96,
+      "approach_mbons_ppl1_comp": 39,
+      "avoidance_mbons_pam_comp": 32
+    }
+  },
+  "combined_unique_neurons": 18650,
+  "combined_total_edges": 1301591,
+  "combined_total_synapses": 4235719,
+  "spiking_vs_graded_ablation": {
+    "spiking_optic": {
+      "mean_optic_wall_ms": 0.9,
+      "mean_active_vpns": 43.88,
+      "mean_active_visual_kcs": 10.0,
+      "mean_mbon_spikes": 34.38,
+      "same_cosine": 0.9922,
+      "diff_cosine": 0.9331,
+      "separation_margin": 0.0591
+    },
+    "graded_optic": {
+      "mean_optic_wall_ms": 61.4,
+      "mean_active_vpns": 88.5,
+      "mean_active_visual_kcs": 63.25,
+      "mean_mbon_spikes": 50.94,
+      "same_cosine": 0.9119,
+      "diff_cosine": 0.4662,
+      "separation_margin": 0.4457
+    },
+    "separation_improvement_factor": 7.54
+  },
+  "discovered_compartments": [
+    {
+      "compartment_id": "PAM08->MBON05",
+      "dan_cell_type": "PAM08",
+      "mbon_cell_types": [
+        "MBON05"
+      ],
+      "n_dans": 45,
+      "n_mbons": 2,
+      "dan_to_mbon_synapses": 910,
+      "visual_kc_synapses": 2213,
+      "all_kc_synapses": 20400,
+      "specificity_ratio": 0.6128
+    },
+    {
+      "compartment_id": "PAM12->MBON09",
+      "dan_cell_type": "PAM12",
+      "mbon_cell_types": [
+        "MBON09"
+      ],
+      "n_dans": 23,
+      "n_mbons": 4,
+      "dan_to_mbon_synapses": 486,
+      "visual_kc_synapses": 4967,
+      "all_kc_synapses": 32119,
+      "specificity_ratio": 0.5442
+    },
+    {
+      "compartment_id": "PPL103->MBON32",
+      "dan_cell_type": "PPL103",
+      "mbon_cell_types": [
+        "MBON32"
+      ],
+      "n_dans": 2,
+      "n_mbons": 2,
+      "dan_to_mbon_synapses": 264,
+      "visual_kc_synapses": 1301,
+      "all_kc_synapses": 4738,
+      "specificity_ratio": 0.9103
+    },
+    {
+      "compartment_id": "PAM05->MBON26",
+      "dan_cell_type": "PAM05",
+      "mbon_cell_types": [
+        "MBON26"
+      ],
+      "n_dans": 21,
+      "n_mbons": 2,
+      "dan_to_mbon_synapses": 583,
+      "visual_kc_synapses": 2802,
+      "all_kc_synapses": 3276,
+      "specificity_ratio": 0.7651
+    }
+  ],
+  "experiment_h2_graded_4class": {
+    "baseline_compartment_rates_hz": {
+      "top_bright": 17.969,
+      "bottom_bright": 11.914,
+      "left_bright": 21.875,
+      "right_bright": 9.375
+    },
+    "before_training": {
+      "classes": [
+        "top_bright",
+        "bottom_bright",
+        "left_bright",
+        "right_bright"
+      ],
+      "accuracy": 0.25,
+      "total_correct": 4,
+      "total_trials": 16,
+      "per_class_accuracy": {
+        "top_bright": 0.75,
+        "bottom_bright": 0.25,
+        "left_bright": 0.0,
+        "right_bright": 0.0
+      },
+      "confusion_matrix": [
+        [
+          3,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          0,
+          3
+        ],
+        [
+          0,
+          0,
+          0,
+          4
+        ],
+        [
+          0,
+          4,
+          0,
+          0
+        ]
+      ],
+      "mean_normalized_compartment_scores": {
+        "top_bright": {
+          "top_bright": 0.3043,
+          "bottom_bright": -0.4754,
+          "left_bright": -0.1786,
+          "right_bright": -0.1667
+        },
+        "bottom_bright": {
+          "top_bright": -0.8261,
+          "bottom_bright": 0.4426,
+          "left_bright": 0.1786,
+          "right_bright": 0.8333
+        },
+        "left_bright": {
+          "top_bright": 0.3478,
+          "bottom_bright": -0.7049,
+          "left_bright": -0.3214,
+          "right_bright": 0.6667
+        },
+        "right_bright": {
+          "top_bright": 0.0,
+          "bottom_bright": 0.6066,
+          "left_bright": 0.3214,
+          "right_bright": -0.25
+        }
+      }
+    },
+    "after_training": {
+      "classes": [
+        "top_bright",
+        "bottom_bright",
+        "left_bright",
+        "right_bright"
+      ],
+      "accuracy": 0.9375,
+      "total_correct": 15,
+      "total_trials": 16,
+      "per_class_accuracy": {
+        "top_bright": 1.0,
+        "bottom_bright": 1.0,
+        "left_bright": 0.75,
+        "right_bright": 1.0
+      },
+      "confusion_matrix": [
+        [
+          4,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          4,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          3,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          4
+        ]
+      ],
+      "mean_normalized_compartment_scores": {
+        "top_bright": {
+          "top_bright": 1.0,
+          "bottom_bright": 0.2459,
+          "left_bright": 0.4643,
+          "right_bright": 0.8333
+        },
+        "bottom_bright": {
+          "top_bright": 0.3478,
+          "bottom_bright": 0.9672,
+          "left_bright": 0.7143,
+          "right_bright": 0.0833
+        },
+        "left_bright": {
+          "top_bright": 0.8696,
+          "bottom_bright": 0.7705,
+          "left_bright": 1.0,
+          "right_bright": -0.8333
+        },
+        "right_bright": {
+          "top_bright": 0.4783,
+          "bottom_bright": 0.6066,
+          "left_bright": 0.3929,
+          "right_bright": 1.0
+        }
+      }
+    },
+    "no_dopamine_control": {
+      "classes": [
+        "top_bright",
+        "bottom_bright",
+        "left_bright",
+        "right_bright"
+      ],
+      "accuracy": 0.375,
+      "total_correct": 6,
+      "total_trials": 16,
+      "per_class_accuracy": {
+        "top_bright": 0.75,
+        "bottom_bright": 0.75,
+        "left_bright": 0.0,
+        "right_bright": 0.0
+      },
+      "confusion_matrix": [
+        [
+          3,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          3,
+          0,
+          1
+        ],
+        [
+          2,
+          0,
+          0,
+          2
+        ],
+        [
+          0,
+          4,
+          0,
+          0
+        ]
+      ],
+      "mean_normalized_compartment_scores": {
+        "top_bright": {
+          "top_bright": 0.3478,
+          "bottom_bright": -0.4098,
+          "left_bright": -0.1429,
+          "right_bright": 0.0833
+        },
+        "bottom_bright": {
+          "top_bright": -0.7391,
+          "bottom_bright": 0.541,
+          "left_bright": 0.2143,
+          "right_bright": 0.3333
+        },
+        "left_bright": {
+          "top_bright": 0.3913,
+          "bottom_bright": -0.9016,
+          "left_bright": -0.2857,
+          "right_bright": 0.5
+        },
+        "right_bright": {
+          "top_bright": 0.087,
+          "bottom_bright": 0.6066,
+          "left_bright": 0.3571,
+          "right_bright": -0.1667
+        }
+      }
+    },
+    "unseen_noisy_test": {
+      "classes": [
+        "top_bright",
+        "bottom_bright",
+        "left_bright",
+        "right_bright"
+      ],
+      "accuracy": 0.8125,
+      "total_correct": 13,
+      "total_trials": 16,
+      "per_class_accuracy": {
+        "top_bright": 1.0,
+        "bottom_bright": 1.0,
+        "left_bright": 0.25,
+        "right_bright": 1.0
+      },
+      "confusion_matrix": [
+        [
+          4,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          4,
+          0,
+          0
+        ],
+        [
+          2,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          4
+        ]
+      ],
+      "mean_normalized_compartment_scores": {
+        "top_bright": {
+          "top_bright": 1.0,
+          "bottom_bright": 0.377,
+          "left_bright": 0.5714,
+          "right_bright": 0.5833
+        },
+        "bottom_bright": {
+          "top_bright": 0.2609,
+          "bottom_bright": 1.0,
+          "left_bright": 0.8214,
+          "right_bright": -0.1667
+        },
+        "left_bright": {
+          "top_bright": 0.913,
+          "bottom_bright": 0.541,
+          "left_bright": 0.9643,
+          "right_bright": -0.8333
+        },
+        "right_bright": {
+          "top_bright": 0.5217,
+          "bottom_bright": 0.6066,
+          "left_bright": 0.3929,
+          "right_bright": 1.0
+        }
+      }
+    },
+    "reloaded_checkpoint_test": {
+      "classes": [
+        "top_bright",
+        "bottom_bright",
+        "left_bright",
+        "right_bright"
+      ],
+      "accuracy": 0.6875,
+      "total_correct": 11,
+      "total_trials": 16,
+      "per_class_accuracy": {
+        "top_bright": 1.0,
+        "bottom_bright": 1.0,
+        "left_bright": 0.25,
+        "right_bright": 0.5
+      },
+      "confusion_matrix": [
+        [
+          4,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          4,
+          0,
+          0
+        ],
+        [
+          2,
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          2
+        ]
+      ],
+      "mean_normalized_compartment_scores": {
+        "top_bright": {
+          "top_bright": 1.0,
+          "bottom_bright": 0.2131,
+          "left_bright": 0.4286,
+          "right_bright": 0.9167
+        },
+        "bottom_bright": {
+          "top_bright": 0.3913,
+          "bottom_bright": 1.0,
+          "left_bright": 0.8929,
+          "right_bright": 0.25
+        },
+        "left_bright": {
+          "top_bright": 0.913,
+          "bottom_bright": 0.8689,
+          "left_bright": 0.9643,
+          "right_bright": -0.5833
+        },
+        "right_bright": {
+          "top_bright": 0.5217,
+          "bottom_bright": 0.7377,
+          "left_bright": 0.3571,
+          "right_bright": 0.6667
+        }
+      }
+    },
+    "n_modified_synapses_trained": 1371,
+    "n_modified_synapses_control": 102,
+    "training_history": [
+      {
+        "epoch": 1,
+        "cumulative_mean_efficacy_delta": 0.005887
+      },
+      {
+        "epoch": 2,
+        "cumulative_mean_efficacy_delta": 0.003114
+      },
+      {
+        "epoch": 3,
+        "cumulative_mean_efficacy_delta": 0.001648
+      },
+      {
+        "epoch": 4,
+        "cumulative_mean_efficacy_delta": 0.001072
+      },
+      {
+        "epoch": 5,
+        "cumulative_mean_efficacy_delta": 0.001271
+      }
+    ],
+    "control_history": [
+      {
+        "epoch": 1,
+        "cumulative_mean_efficacy_delta": 0.000117
+      },
+      {
+        "epoch": 2,
+        "cumulative_mean_efficacy_delta": 5.8e-05
+      },
+      {
+        "epoch": 3,
+        "cumulative_mean_efficacy_delta": 0.000129
+      },
+      {
+        "epoch": 4,
+        "cumulative_mean_efficacy_delta": 7e-05
+      },
+      {
+        "epoch": 5,
+        "cumulative_mean_efficacy_delta": 9.1e-05
+      }
+    ]
+  },
+  "experiment_f2_graded_rule_transfer": {
+    "n_train_exemplars": 6,
+    "n_unseen_test_exemplars": 4,
+    "n_epochs": 3,
+    "unseen_positive_valence_before": -0.6131,
+    "unseen_negative_valence_before": -0.6404,
+    "unseen_rule_gap_before": 0.0273,
+    "unseen_positive_valence_after": -0.25,
+    "unseen_negative_valence_after": -0.5,
+    "unseen_rule_gap_after": 0.25,
+    "rule_transfer_gain": 0.2227
+  }
+}

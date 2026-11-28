@@ -69,6 +69,7 @@ class BrainInterface:
         plasticity_params: Optional[DopaminePlasticityParameters] = None,
         seed: int = 42,
         log_path: Optional[Path] = None,
+        visual_encoder: Optional[Any] = None,
     ) -> None:
         self.graph = graph
         self.engine = SparseLIFEngine(
@@ -77,7 +78,7 @@ class BrainInterface:
             plasticity_params=plasticity_params,
             seed=seed,
         )
-        self.visual_encoder = RetinotopicVisualEncoder(graph)
+        self.visual_encoder = visual_encoder if visual_encoder is not None else RetinotopicVisualEncoder(graph)
         self.symbolic_encoder = SymbolicSensoryEncoder(graph, pathway="olfactory")
         self.reinforcement = BiologicalReinforcementController(graph)
         self.decoder = MBONValenceDecoder(graph)

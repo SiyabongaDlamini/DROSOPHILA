@@ -245,28 +245,46 @@ def api_status() -> dict:
 
 
 class CircuitModeRequest(BaseModel):
-    mode: Literal["unilateral", "bilateral"] = "unilateral"
+    mode: Literal["unilateral", "bilateral", "hybrid_graded_optic"] = "unilateral"
 
 
 @app.post("/api/circuit/mode")
 def api_switch_circuit_mode(req: CircuitModeRequest) -> dict:
     from digital_drosophila.connectome.loader import extract_bilateral_optic_mb_circuit
 
-    if req.mode == "bilateral":
+    visual_encoder = None
+    if req.mode in ("bilateral", "hybrid_graded_optic"):
         graph = extract_bilateral_optic_mb_circuit(
             min_input_synapses=3,
             min_optic_synapses=10,
             include_olfactory_pns=True,
             use_cache=True,
         )
+        if req.mode == "hybrid_graded_optic":
+            from digital_drosophila.sensory_encoding.graded_visual_encoder import (
+                GradedOpticVisualEncoder,
+            )
+
+            visual_encoder = GradedOpticVisualEncoder(graph)
     else:
         graph = extract_visual_mb_circuit(side="right", min_input_synapses=3, include_olfactory_pns=True, use_cache=True)
 
     _STATE["graph"] = graph
     _STATE["validation"] = validate_connectome_graph(graph)
-    _STATE["brain"] = BrainInterface(graph=graph, plasticity_params=DopaminePlasticityParameters(), seed=42)
+    _STATE["visual_encoder"] = visual_encoder
+    _STATE["brain"] = BrainInterface(
+        graph=graph,
+        plasticity_params=DopaminePlasticityParameters(),
+        seed=42,
+        visual_encoder=visual_encoder,
+    )
+    _STATE["mode"] = req.mode
     _STATE["patterns"] = make_benchmark_patterns(size=16)
-    return api_status()
+    status = api_status()
+    status["circuit_mode"] = req.mode
+    if visual_encoder is not None:
+        status["graded_optic_lobe"] = visual_encoder.optic_graph.summary()
+    return status
 
 
 @app.get("/api/compartments")
@@ -351,5 +369,10 @@ def api_load_memory(req: CheckpointRequest) -> dict:
 def api_reset() -> dict:
     if "graph" in _STATE:
         plasticity = DopaminePlasticityParameters(enabled=True, eta_ltd=0.09, eta_unpaired_recovery=0.002)
-        _STATE["brain"] = BrainInterface(graph=_STATE["graph"], plasticity_params=plasticity, seed=42)
+        _STATE["brain"] = BrainInterface(
+            graph=_STATE["graph"],
+            plasticity_params=plasticity,
+            seed=42,
+            visual_encoder=_STATE.get("visual_encoder"),
+        )
     return api_status()

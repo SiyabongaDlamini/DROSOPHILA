@@ -275,3 +275,133 @@ def plot_milestone2_summary(
     plt.close(fig)
     return out_path
 
+
+def plot_milestone3_summary(
+    milestone3_json: Path,
+    output_dir: Path = DEFAULT_OUTPUT_DIR,
+) -> Path:
+    """Render a 4-panel Milestone 3 figure for the Hybrid Graded-Optic + Bilateral Spiking MB architecture."""
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    data = json.loads(Path(milestone3_json).read_text(encoding="utf-8"))
+
+    fig, axes = plt.subplots(2, 2, figsize=(13.5, 9.2), dpi=150)
+    n_opt = data["graded_optic_summary"]["n_neurons"]
+    n_tot = data["combined_unique_neurons"]
+    fig.suptitle(
+        f"Project Digital Drosophila — Milestone 3: Hybrid Graded Optic ({n_opt:,}) + Spiking Bilateral MB ({n_tot:,} Unique FlyWire v783 Neurons)",
+        fontsize=12.0,
+        fontweight="bold",
+        y=0.98,
+    )
+
+    # Panel 1: Head-to-Head Ablation (Spiking Optic vs Graded Optic across 8 visual patterns)
+    ax = axes[0, 0]
+    abl = data["spiking_vs_graded_ablation"]
+    x = np.arange(3)
+    w = 0.34
+    sp_vals = [
+        abl["spiking_optic"]["same_cosine"],
+        abl["spiking_optic"]["diff_cosine"],
+        abl["spiking_optic"]["separation_margin"],
+    ]
+    gr_vals = [
+        abl["graded_optic"]["same_cosine"],
+        abl["graded_optic"]["diff_cosine"],
+        abl["graded_optic"]["separation_margin"],
+    ]
+    b1 = ax.bar(x - w / 2, sp_vals, width=w, color="#8da0cb", edgecolor="#222222", label="Spiking Optic (M2)")
+    b2 = ax.bar(x + w / 2, gr_vals, width=w, color="#1b9e77", edgecolor="#222222", label="Graded Optic (Lappalainen 2024)")
+    for bars in (b1, b2):
+        for bar in bars:
+            h = bar.get_height()
+            ax.text(bar.get_x() + bar.get_width() / 2, h + 0.02, f"{h:.3f}", ha="center", va="bottom", fontsize=8.5, fontweight="bold")
+    ax.set_xticks(x)
+    ax.set_xticklabels(["Same-Image\nCosine", "Diff-Image\nCosine (Lower=Better)", "Separation Margin\n(Higher=Better)"])
+    ax.set_ylim(0, 1.15)
+    ax.set_title("M3.2: Visual KC Representation Quality (8 Visual Patterns)")
+    ax.set_ylabel("Visual KC Cosine Similarity / Margin")
+    ax.legend(fontsize=8, loc="upper right")
+    ax.grid(axis="y", alpha=0.25)
+
+    # Panel 2: Experiment H2 — 4-Class Graded-Optic Biological Recognition + Strict Zero-Drift Control
+    ax = axes[0, 1]
+    h2 = data["experiment_h2_graded_4class"]
+    labels = ["Naive\nBefore", "Trained\n(Graded+DA)", "Strict No-DA\nControl", "Unseen\nNoisy", "Restart\nReloaded"]
+    accs = [
+        h2["before_training"]["accuracy"] * 100.0,
+        h2["after_training"]["accuracy"] * 100.0,
+        h2["no_dopamine_control"]["accuracy"] * 100.0,
+        h2["unseen_noisy_test"]["accuracy"] * 100.0,
+        h2["reloaded_checkpoint_test"]["accuracy"] * 100.0,
+    ]
+    colors = ["#8da0cb", "#1b9e77", "#999999", "#e7298a", "#66a61e"]
+    bars = ax.bar(labels, accs, color=colors, edgecolor="#222222", linewidth=0.8)
+    ax.axhline(25.0, color="#555555", lw=1.0, ls=":", label="4-Class Chance (25%)")
+    for bar, val in zip(bars, accs):
+        ax.text(bar.get_x() + bar.get_width() / 2, val + 2.0, f"{val:.1f}%", ha="center", va="bottom", fontsize=8.5, fontweight="bold")
+    ax.set_ylim(0, 114)
+    ax.set_title("Exp H2: 4-Class Biological Recognition via Graded Optic Lobe")
+    ax.set_ylabel("Classification Accuracy (%)")
+    ax.legend(fontsize=8, loc="upper right")
+    ax.grid(axis="y", alpha=0.25)
+
+    # Panel 3: Experiment H2 4x4 Confusion Matrix
+    ax = axes[1, 0]
+    cm = np.asarray(h2["after_training"]["confusion_matrix"], dtype=float)
+    cls_names = [c.replace("_bright", "") for c in h2["after_training"]["classes"]]
+    im = ax.imshow(cm, cmap="Greens", vmin=0, vmax=max(1.0, float(cm.max())))
+    for i in range(cm.shape[0]):
+        for j in range(cm.shape[1]):
+            val = int(cm[i, j])
+            ax.text(
+                j,
+                i,
+                str(val),
+                ha="center",
+                va="center",
+                color="white" if val > cm.max() * 0.55 else "#111111",
+                fontsize=11,
+                fontweight="bold",
+            )
+    ax.set_xticks(range(len(cls_names)))
+    ax.set_yticks(range(len(cls_names)))
+    ax.set_xticklabels(cls_names)
+    ax.set_yticklabels(cls_names)
+    ax.set_xlabel("Biological MB Compartment Predicted Class")
+    ax.set_ylabel("True Presented Visual Pattern")
+    ax.set_title("Exp H2: Post-Training 4-Class Confusion Matrix (Graded Optic)")
+    fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
+
+    # Panel 4: Experiment F2 — Spatial Rule Learning & Unseen Exemplar Transfer (Graded Optic)
+    ax = axes[1, 1]
+    f2 = data["experiment_f2_graded_rule_transfer"]
+    f_labels = ["Unseen Rule Gap\nBefore Training", "Unseen Rule Gap\nAfter Training"]
+    f_vals = [f2["unseen_rule_gap_before"], f2["unseen_rule_gap_after"]]
+    f_cols = ["#8da0cb", "#1b9e77" if f_vals[1] > 0 else "#d95f02"]
+    bars4 = ax.bar(f_labels, f_vals, color=f_cols, edgecolor="#222222", width=0.48)
+    ax.axhline(0.0, color="#333333", lw=1.0)
+    for bar, val in zip(bars4, f_vals):
+        ax.text(
+            bar.get_x() + bar.get_width() / 2,
+            val + (0.03 if val >= 0 else -0.04),
+            f"{val:+.3f}",
+            ha="center",
+            va="bottom" if val >= 0 else "top",
+            fontsize=9.5,
+            fontweight="bold",
+        )
+    lo = min(f_vals + [0.0]) - 0.20
+    hi = max(f_vals + [0.0]) + 0.22
+    ax.set_ylim(lo, hi)
+    ax.set_title(f"Exp F2: Unseen Spatial Rule Transfer (Gain = {f2['rule_transfer_gain']:+.3f})")
+    ax.set_ylabel("MBON Valence Gap on Held-Out Exemplars")
+    ax.grid(axis="y", alpha=0.25)
+
+    plt.tight_layout(rect=[0, 0, 1, 0.95])
+    out_path = output_dir / "milestone3_graded_optic_hybrid.png"
+    fig.savefig(out_path)
+    plt.close(fig)
+    return out_path
+
+

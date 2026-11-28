@@ -51,10 +51,13 @@ PYTHONPATH=. .venv/bin/python -m digital_drosophila.experiments.cli benchmark
 # 4. Run Milestone 2 bilateral 2-hop Optic-MB (7,877 neurons), 4-class compartmental recognition & reversal learning
 PYTHONPATH=. .venv/bin/python -m digital_drosophila.experiments.cli milestone2
 
-# 5. Run automated verification suite
+# 5. Run Milestone 3 Hybrid Graded-Potential Optic Lobe (12,965 neurons, Lappalainen 2024) + Bilateral Spiking MB (18,650 unique neurons)
+PYTHONPATH=. .venv/bin/python -m digital_drosophila.experiments.cli milestone3
+
+# 6. Run automated verification suite
 PYTHONPATH=. .venv/bin/pytest -v
 
-# 6. Launch the interactive biological training platform
+# 7. Launch the interactive biological training platform
 PYTHONPATH=. .venv/bin/uvicorn digital_drosophila.user_interface.api:app --host 0.0.0.0 --port 8000
 ```
 
@@ -68,8 +71,10 @@ PYTHONPATH=. .venv/bin/uvicorn digital_drosophila.user_interface.api:app --host 
 - Schlegel et al. (2024). *Whole-brain annotation and multi-connectome cell typing of Drosophila.* Nature 634:139–152.
 - Matsliah et al. (2024). *Neuronal parts list and wiring diagram for a visual system.* Nature 634:166–180.
 - Shiu et al. (2024). *A Drosophila computational brain model reveals sensorimotor processing.* Nature 634:210–219.
+- Lappalainen et al. (2024). *Connectome-constrained networks predict neural activity across the fly visual system.* Nature 634:1132–1140.
 - Eckstein et al. (2024). *Neurotransmitter classification from electron microscopy images at synaptic sites in Drosophila melanogaster.* Cell 187:2574–2594.
 - Barnstedt et al. (2016). *Memory-relevant mushroom body output synapses are cholinergic.* Neuron 89:1237–1247.
 - Aso et al. (2014). *Mushroom body output neurons encode valence and guide memory-based action selection in Drosophila.* eLife 3:e04580.
 - Hige et al. (2015). *Heterosynaptic plasticity underlies aversive olfactory learning in Drosophila.* Neuron 88:985–998.
+- Hattori et al. (2017). *Representations of novelty and familiarity in a mushroom body compartment.* Cell 169:956–969.
 - Handler et al. (2019). *Distinct dopamine receptor pathways underlie the temporal sensitivity of associative learning.* Cell 178:60–75.

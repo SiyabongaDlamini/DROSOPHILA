@@ -10,10 +10,12 @@ from digital_drosophila.connectome.loader import extract_visual_mb_circuit
 from digital_drosophila.connectome.validator import validate_connectome_graph
 from digital_drosophila.data.downloader import download_tier
 from digital_drosophila.experiments.milestone2_experiments import run_milestone2
+from digital_drosophila.experiments.milestone3_graded_optic import run_milestone3
 from digital_drosophila.experiments.run_benchmarks import RESULTS_DIR, run_all_benchmarks
 from digital_drosophila.visualization.plots import (
     plot_benchmark_summary,
     plot_milestone2_summary,
+    plot_milestone3_summary,
 )
 
 
@@ -27,6 +29,7 @@ def main() -> None:
     sub.add_parser("validate", help="Extract and biologically validate the FlyWire v783 Visual-MB circuit.")
     sub.add_parser("benchmark", help="Run full validation, Brian2 cross-validation, and Experiments A–G.")
     sub.add_parser("milestone2", help="Run Milestone 2 bilateral 2-hop Optic-MB, 4-class, and reversal experiments.")
+    sub.add_parser("milestone3", help="Run Milestone 3 Hybrid Graded-Optic (Lappalainen 2024) + Bilateral Spiking MB benchmarks.")
     sub.add_parser("plot", help="Render scientific summary figures from benchmark JSON outputs.")
 
     args = parser.parse_args()
@@ -46,6 +49,11 @@ def main() -> None:
         out_fig = plot_milestone2_summary(RESULTS_DIR / "milestone2_results.json")
         print(f"Generated Milestone 2 figure: {out_fig}")
         print("Bilateral validation passed:", res["bilateral_validation_passed"])
+    elif args.command == "milestone3":
+        res = run_milestone3()
+        out_fig = plot_milestone3_summary(RESULTS_DIR / "milestone3_results.json")
+        print(f"Generated Milestone 3 figure: {out_fig}")
+        print("Graded optic validation passed:", res["graded_optic_validation_passed"])
     elif args.command == "plot":
         if (RESULTS_DIR / "benchmark_results.json").exists():
             out_fig = plot_benchmark_summary(RESULTS_DIR / "benchmark_results.json")
@@ -53,6 +61,9 @@ def main() -> None:
         if (RESULTS_DIR / "milestone2_results.json").exists():
             out_fig2 = plot_milestone2_summary(RESULTS_DIR / "milestone2_results.json")
             print(f"Generated Milestone 2 figure: {out_fig2}")
+        if (RESULTS_DIR / "milestone3_results.json").exists():
+            out_fig3 = plot_milestone3_summary(RESULTS_DIR / "milestone3_results.json")
+            print(f"Generated Milestone 3 figure: {out_fig3}")
 
 
 if __name__ == "__main__":
