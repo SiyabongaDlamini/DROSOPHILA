@@ -235,4 +235,41 @@ def test_hybrid_graded_optic_lobe_and_api_mode() -> None:
     assert probe["decoded"]["biological_measurement"]["total_mbon_spikes"] > 0
 
 
+def test_degree_preserving_rewiring_invariants() -> None:
+    """Verify degree-preserving shuffled-connectome controls conserve exact in/out degrees and leave real graphs untouched."""
+    from digital_drosophila.connectome.loader import extract_bilateral_optic_mb_circuit
+    from digital_drosophila.connectome.optic_lobe import extract_graded_optic_lobe_circuit
+    from digital_drosophila.connectome.rewire import (
+        rewire_graded_optic_lobe_degree_preserving,
+        rewire_mb_visual_pathways_degree_preserving,
+    )
+
+    mb_graph = extract_bilateral_optic_mb_circuit(use_cache=True)
+    optic_graph = extract_graded_optic_lobe_circuit(
+        mb_graph, min_hop2_synapses=5, min_hop3_synapses=15, use_cache=True
+    )
+    orig_optic_fp = optic_graph.fingerprint
+    orig_mb_fp = mb_graph.fingerprint
+
+    opt_rew, rep_opt = rewire_graded_optic_lobe_degree_preserving(optic_graph, seed=1337)
+    mb_rew, rep_mb = rewire_mb_visual_pathways_degree_preserving(mb_graph, seed=1337)
+
+    assert rep_opt["in_degree_exact_match"] is True
+    assert rep_opt["out_degree_exact_match"] is True
+    assert rep_opt["n_residual_self_loops"] == 0
+    assert rep_opt["orig_n_edges"] == rep_opt["rewired_n_edges"]
+    assert rep_opt["orig_total_abs_synapses"] == rep_opt["rewired_total_abs_synapses"]
+    assert rep_opt["edge_overlap_fraction"] < 0.10
+    assert opt_rew.fingerprint != orig_optic_fp
+    assert optic_graph.fingerprint == orig_optic_fp
+
+    assert rep_mb["in_degree_exact_match"] is True
+    assert rep_mb["out_degree_exact_match"] is True
+    assert rep_mb["total_synapses_preserved"] is True
+    assert rep_mb["n_plastic_edges_preserved"] is True
+    assert mb_rew.fingerprint != orig_mb_fp
+    assert mb_graph.fingerprint == orig_mb_fp
+
+
+
 

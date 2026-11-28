@@ -405,3 +405,124 @@ def plot_milestone3_summary(
     return out_path
 
 
+def plot_milestone35_summary(
+    results_json_path: Path,
+    output_dir: Path = DEFAULT_OUTPUT_DIR,
+) -> Path:
+    """Render 4-panel Milestone 3.5 figure (Reload Stability, High-N vs Controls, Real-World Stress Tests, Shuffled Connectome)."""
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    data = json.loads(Path(results_json_path).read_text(encoding="utf-8"))
+
+    fig, axes = plt.subplots(2, 2, figsize=(14, 9.5), dpi=160)
+    fig.suptitle(
+        "Project Digital Drosophila — Milestone 3.5: Reload Stability, Large-N Controls, Real-World Stress Tests & Shuffled Connectome",
+        fontsize=12.5,
+        fontweight="bold",
+        y=0.98,
+    )
+
+    # Panel 1: Checkpoint Reload Stability Across 5 Fresh RNG Seeds (N=80 per window)
+    ax = axes[0, 0]
+    ws = data["m35_1_checkpoint_reload_audit"]["window_sweep"]
+    w_keys = ["single_160ms", "single_320ms", "fixation_2x250ms"]
+    w_labels = ["Single\n160 ms", "Single\n320 ms", "Fixation\n2×250 ms (500 ms)"]
+    w_means = [ws[k]["mean_accuracy"] * 100.0 for k in w_keys]
+    w_stds = [ws[k]["std_accuracy"] * 100.0 for k in w_keys]
+    w_cols = ["#8da0cb", "#66c2a5", "#1b9e77"]
+    bars = ax.bar(w_labels, w_means, yerr=w_stds, capsize=6, color=w_cols, edgecolor="#222222", linewidth=0.8)
+    ax.axhline(85.0, color="#1b9e77", lw=1.0, ls="--", label="85% Stability Target")
+    ax.axhline(25.0, color="#555555", lw=1.0, ls=":", label="4-Class Chance (25%)")
+    for bar, m, s in zip(bars, w_means, w_stds):
+        ax.text(bar.get_x() + bar.get_width() / 2, m + s + 2.5, f"{m:.1f}% ± {s:.1f}%", ha="center", va="bottom", fontsize=8.5, fontweight="bold")
+    ax.set_ylim(0, 118)
+    ax.set_title("M3.5.1: Checkpoint Reload Stability (5 Fresh RNG Seeds, N=80)")
+    ax.set_ylabel("Reloaded Classification Accuracy (%)")
+    ax.legend(fontsize=8, loc="lower right")
+    ax.grid(axis="y", alpha=0.25)
+
+    # Panel 2: High-N (N=64) Real FlyWire vs. Strict No-DA & Degree-Preserving Shuffled Connectome
+    ax = axes[0, 1]
+    h2n = data["m35_2a_high_n_exp_h2"]
+    shuf = data["m35_3_shuffled_connectome_control"]
+    c_labels = ["Naive\nBefore", "Real FlyWire\n(Graded+DA)", "Strict No-DA\nControl", "Shuffled\nConnectome", "Unseen\nNoisy"]
+    c_accs = [
+        h2n["naive_before"]["accuracy"] * 100.0,
+        h2n["trained_graded_da"]["accuracy"] * 100.0,
+        h2n["strict_no_da_control"]["accuracy"] * 100.0,
+        shuf["shuffled_exp_h2_after"]["accuracy"] * 100.0,
+        h2n["unseen_noisy_sigma018"]["accuracy"] * 100.0,
+    ]
+    c_cis = [
+        h2n["naive_before"]["wilson_95_ci"],
+        h2n["trained_graded_da"]["wilson_95_ci"],
+        h2n["strict_no_da_control"]["wilson_95_ci"],
+        shuf["shuffled_exp_h2_after"]["wilson_95_ci"],
+        h2n["unseen_noisy_sigma018"]["wilson_95_ci"],
+    ]
+    yerr_lo = [max(0.0, a - ci[0] * 100.0) for a, ci in zip(c_accs, c_cis)]
+    yerr_hi = [max(0.0, ci[1] * 100.0 - a) for a, ci in zip(c_accs, c_cis)]
+    c_cols = ["#8da0cb", "#1b9e77", "#999999", "#d95f02", "#e7298a"]
+    bars2 = ax.bar(c_labels, c_accs, yerr=[yerr_lo, yerr_hi], capsize=4, color=c_cols, edgecolor="#222222", linewidth=0.8)
+    ax.axhline(25.0, color="#555555", lw=1.0, ls=":", label="4-Class Chance (25%)")
+    for bar, a, hi in zip(bars2, c_accs, yerr_hi):
+        ax.text(bar.get_x() + bar.get_width() / 2, a + hi + 2.0, f"{a:.1f}%", ha="center", va="bottom", fontsize=8.5, fontweight="bold")
+    ax.set_ylim(0, 118)
+    ax.set_title("M3.5.2A & M3.5.3: High-N (N=64, 95% Wilson CI) Controls")
+    ax.set_ylabel("4-Class Accuracy (%)")
+    ax.legend(fontsize=8, loc="upper right")
+    ax.grid(axis="y", alpha=0.25)
+
+    # Panel 3: Real-World UCI Handwritten Digits (0, 1, 4, 7; N=64 Unseen Writers)
+    ax = axes[1, 0]
+    dig = data["m35_2b_uci_handwritten_digits"]
+    d_labels = ["Naive\nUnseen Digits", "Trained FlyWire\n(Unseen Digits)", "Strict No-DA\n(Unseen Digits)"]
+    d_accs = [
+        dig["naive_before"]["accuracy"] * 100.0,
+        dig["trained_graded_da"]["accuracy"] * 100.0,
+        dig["strict_no_da_control"]["accuracy"] * 100.0,
+    ]
+    d_cis = [
+        dig["naive_before"]["wilson_95_ci"],
+        dig["trained_graded_da"]["wilson_95_ci"],
+        dig["strict_no_da_control"]["wilson_95_ci"],
+    ]
+    dy_lo = [max(0.0, a - ci[0] * 100.0) for a, ci in zip(d_accs, d_cis)]
+    dy_hi = [max(0.0, ci[1] * 100.0 - a) for a, ci in zip(d_accs, d_cis)]
+    bars3 = ax.bar(d_labels, d_accs, yerr=[dy_lo, dy_hi], capsize=5, color=["#8da0cb", "#1b9e77", "#999999"], edgecolor="#222222", width=0.52)
+    ax.axhline(25.0, color="#555555", lw=1.0, ls=":", label="4-Class Chance (25%)")
+    for bar, a, hi in zip(bars3, d_accs, dy_hi):
+        ax.text(bar.get_x() + bar.get_width() / 2, a + hi + 2.0, f"{a:.1f}%", ha="center", va="bottom", fontsize=9, fontweight="bold")
+    ax.set_ylim(0, 114)
+    ax.set_title("M3.5.2B: Real UCI Handwritten Digits (0,1,4,7; N=64 Unseen)")
+    ax.set_ylabel("Unseen Test Accuracy (%)")
+    ax.legend(fontsize=8, loc="upper right")
+    ax.grid(axis="y", alpha=0.25)
+
+    # Panel 4: Shifted & Rotated Silhouettes Saturation Curve (+, O, /, =)
+    ax = axes[1, 1]
+    tiers = data["m35_2c_shifted_rotated_silhouettes"]["tiers"]
+    t_keys = ["canonical_0px_0deg", "mild_1px_8deg", "strong_2px_15deg"]
+    t_labels = ["Canonical\n(0 px, 0°)", "Mild Warp\n(±1 px, ±8°)", "Strong Warp\n(±2 px, ±15°)"]
+    t_accs = [tiers[k]["accuracy"] * 100.0 for k in t_keys]
+    t_cis = [tiers[k]["wilson_95_ci"] for k in t_keys]
+    ty_lo = [max(0.0, a - ci[0] * 100.0) for a, ci in zip(t_accs, t_cis)]
+    ty_hi = [max(0.0, ci[1] * 100.0 - a) for a, ci in zip(t_accs, t_cis)]
+    bars4 = ax.bar(t_labels, t_accs, yerr=[ty_lo, ty_hi], capsize=5, color=["#1b9e77", "#7570b3", "#d95f02"], edgecolor="#222222", width=0.52)
+    ax.axhline(25.0, color="#555555", lw=1.0, ls=":", label="4-Class Chance (25%)")
+    for bar, a, hi in zip(bars4, t_accs, ty_hi):
+        ax.text(bar.get_x() + bar.get_width() / 2, a + hi + 2.0, f"{a:.1f}%", ha="center", va="bottom", fontsize=9, fontweight="bold")
+    ax.set_ylim(0, 114)
+    ax.set_title("M3.5.2C: Shift & Rotation Saturation Curve (+, O, /, =)")
+    ax.set_ylabel("Unseen Classification Accuracy (%)")
+    ax.legend(fontsize=8, loc="upper right")
+    ax.grid(axis="y", alpha=0.25)
+
+    plt.tight_layout(rect=[0, 0, 1, 0.95])
+    out_path = output_dir / "milestone35_rigor_controls.png"
+    fig.savefig(out_path)
+    plt.close(fig)
+    return out_path
+
+
+

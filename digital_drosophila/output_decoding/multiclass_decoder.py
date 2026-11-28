@@ -68,8 +68,8 @@ class MultiCompartmentMBONDecoder:
             for cls_name, comp in self.class_to_compartment.items()
         }
 
-    def decode(self, sim_result: SimulationResult) -> MultiClassMBONPrediction:
-        comp_rates = self.measure_compartment_rates(sim_result)
+    def decode_from_rates(self, comp_rates: dict[str, float]) -> MultiClassMBONPrediction:
+        """Decode pre-measured (or multi-fixation averaged) compartment firing rates."""
         if self.mode == "familiarity":
             # Hattori et al. (Cell 2017): familiarity = strongest synaptic depression below baseline
             scores = {
@@ -90,3 +90,7 @@ class MultiCompartmentMBONDecoder:
             normalized_scores=scores,
             margin=margin,
         )
+
+    def decode(self, sim_result: SimulationResult) -> MultiClassMBONPrediction:
+        comp_rates = self.measure_compartment_rates(sim_result)
+        return self.decode_from_rates(comp_rates)

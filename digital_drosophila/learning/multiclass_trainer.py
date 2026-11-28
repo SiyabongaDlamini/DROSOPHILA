@@ -56,8 +56,14 @@ def evaluate_multiclass_visual(
     class_patterns: dict[str, np.ndarray],
     n_repeats: int = 4,
     duration_ms: float = 180.0,
+    n_fixations: int = 1,
 ) -> dict[str, Any]:
-    """Evaluate multi-class biological visual recognition WITHOUT dopamine or plasticity."""
+    """Evaluate multi-class biological visual recognition WITHOUT dopamine or plasticity.
+
+    When ``n_fixations > 1``, raw biological MBON firing rates are averaged across
+    ``n_fixations`` consecutive visual fixations (matching Drosophila visual decision
+    integration windows of 300–600 ms) before strictly read-only compartment decoding.
+    """
     classes = list(class_patterns.keys())
     cls_to_i = {c: i for i, c in enumerate(classes)}
     confusion = np.zeros((len(classes), len(classes)), dtype=int)
@@ -68,13 +74,18 @@ def evaluate_multiclass_visual(
         encoded = encoder.encode(img, label=true_cls)
         score_accum: dict[str, list[float]] = {c: [] for c in classes}
         for _ in range(n_repeats):
-            engine.reset_fast_dynamics(clear_traces=True)
-            res = engine.run(
-                duration_ms=duration_ms,
-                poisson_rates_hz=encoded.poisson_rate_map,
-                enable_plasticity=False,
-            )
-            pred = decoder.decode(res)
+            agg_rates = {c: 0.0 for c in decoder.class_to_compartment}
+            for _fix in range(max(1, n_fixations)):
+                engine.reset_fast_dynamics(clear_traces=True)
+                res = engine.run(
+                    duration_ms=duration_ms,
+                    poisson_rates_hz=encoded.poisson_rate_map,
+                    enable_plasticity=False,
+                )
+                r_c = decoder.measure_compartment_rates(res)
+                for c in agg_rates:
+                    agg_rates[c] += r_c[c] / max(1, n_fixations)
+            pred = decoder.decode_from_rates(agg_rates)
             confusion[cls_to_i[true_cls], cls_to_i[pred.predicted_class]] += 1
             per_class_correct[true_cls].append(pred.predicted_class == true_cls)
             for c, s in pred.normalized_scores.items():
@@ -94,6 +105,52 @@ def evaluate_multiclass_visual(
         },
         "confusion_matrix": confusion.tolist(),
         "mean_normalized_compartment_scores": mean_scores,
+    }
+
+
+def evaluate_multiclass_dataset(
+    engine: SparseLIFEngine,
+    encoder: RetinotopicVisualEncoder,
+    decoder: MultiCompartmentMBONDecoder,
+    dataset_by_class: dict[str, list[np.ndarray]],
+    duration_ms: float = 250.0,
+    n_fixations: int = 2,
+) -> dict[str, Any]:
+    """Evaluate on distinct held-out multi-exemplar test images (e.g., unseen handwritten digits)."""
+    classes = list(dataset_by_class.keys())
+    cls_to_i = {c: i for i, c in enumerate(classes)}
+    confusion = np.zeros((len(classes), len(classes)), dtype=int)
+    per_class_correct: dict[str, list[bool]] = {c: [] for c in classes}
+
+    for true_cls, imgs in dataset_by_class.items():
+        for idx, img in enumerate(imgs):
+            encoded = encoder.encode(img, label=f"{true_cls}_{idx}")
+            agg_rates = {c: 0.0 for c in decoder.class_to_compartment}
+            for _fix in range(max(1, n_fixations)):
+                engine.reset_fast_dynamics(clear_traces=True)
+                res = engine.run(
+                    duration_ms=duration_ms,
+                    poisson_rates_hz=encoded.poisson_rate_map,
+                    enable_plasticity=False,
+                )
+                r_c = decoder.measure_compartment_rates(res)
+                for c in agg_rates:
+                    agg_rates[c] += r_c[c] / max(1, n_fixations)
+            pred = decoder.decode_from_rates(agg_rates)
+            confusion[cls_to_i[true_cls], cls_to_i[pred.predicted_class]] += 1
+            per_class_correct[true_cls].append(pred.predicted_class == true_cls)
+
+    total_correct = int(np.trace(confusion))
+    total_trials = int(np.sum(confusion))
+    return {
+        "classes": classes,
+        "accuracy": round(total_correct / max(1, total_trials), 4),
+        "total_correct": total_correct,
+        "total_trials": total_trials,
+        "per_class_accuracy": {
+            c: round(float(np.mean(v)), 4) for c, v in per_class_correct.items()
+        },
+        "confusion_matrix": confusion.tolist(),
     }
 
 
@@ -150,5 +207,64 @@ def train_multiclass_visual(
                 )
             epoch_delta += reinf_res.mean_efficacy_delta
 
+        history.append({"epoch": epoch, "cumulative_mean_efficacy_delta": round(epoch_delta, 6)})
+    return history
+
+
+def train_multiclass_dataset(
+    engine: SparseLIFEngine,
+    encoder: RetinotopicVisualEncoder,
+    reinforcement: CompartmentalReinforcementController,
+    train_by_class: dict[str, list[np.ndarray]],
+    n_epochs: int = 2,
+    stimulus_ms: float = 160.0,
+    reinforcement_ms: float = 140.0,
+    deliver_dopamine: bool = True,
+    mode: str = "familiarity",
+) -> list[dict[str, Any]]:
+    """Train K-class compartmental familiarity LTD over multi-exemplar real-world training sets."""
+    classes = list(train_by_class.keys())
+    encoded_by_cls = {
+        c: [encoder.encode(img, label=f"{c}_tr{i}") for i, img in enumerate(imgs)]
+        for c, imgs in train_by_class.items()
+    }
+    n_per_cls = min(len(v) for v in encoded_by_cls.values())
+    history: list[dict[str, Any]] = []
+
+    for epoch in range(1, n_epochs + 1):
+        epoch_delta = 0.0
+        for item_idx in range(n_per_cls):
+            order = list(classes)
+            if (epoch + item_idx) % 2 == 0:
+                order.reverse()
+            for cls_name in order:
+                enc = encoded_by_cls[cls_name][item_idx]
+                engine.reset_fast_dynamics(clear_traces=True)
+                engine.run(
+                    duration_ms=stimulus_ms,
+                    poisson_rates_hz=enc.poisson_rate_map,
+                    enable_plasticity=True,
+                )
+                if deliver_dopamine:
+                    sig = (
+                        reinforcement.create_familiarity_signal(target_class=cls_name, duration_ms=reinforcement_ms)
+                        if mode == "familiarity"
+                        else reinforcement.create_competitive_signal(target_class=cls_name, duration_ms=reinforcement_ms)
+                    )
+                    combined = dict(sig.poisson_rate_map)
+                    for k, v in enc.poisson_rate_map.items():
+                        combined[k] = max(combined.get(k, 0.0), v)
+                    reinf_res = engine.run(
+                        duration_ms=sig.duration_ms,
+                        poisson_rates_hz=combined,
+                        enable_plasticity=True,
+                    )
+                else:
+                    reinf_res = engine.run(
+                        duration_ms=reinforcement_ms,
+                        poisson_rates_hz=enc.poisson_rate_map,
+                        enable_plasticity=True,
+                    )
+                epoch_delta += reinf_res.mean_efficacy_delta
         history.append({"epoch": epoch, "cumulative_mean_efficacy_delta": round(epoch_delta, 6)})
     return history

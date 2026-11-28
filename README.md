@@ -54,10 +54,13 @@ PYTHONPATH=. .venv/bin/python -m digital_drosophila.experiments.cli milestone2
 # 5. Run Milestone 3 Hybrid Graded-Potential Optic Lobe (12,965 neurons, Lappalainen 2024) + Bilateral Spiking MB (18,650 unique neurons)
 PYTHONPATH=. .venv/bin/python -m digital_drosophila.experiments.cli milestone3
 
-# 6. Run automated verification suite
+# 6. Run Milestone 3.5 Rigor Suite (reload audit, N=64 stats, UCI digits, silhouettes & degree-preserving shuffled connectome)
+PYTHONPATH=. .venv/bin/python -m digital_drosophila.experiments.cli milestone35
+
+# 7. Run automated verification suite
 PYTHONPATH=. .venv/bin/pytest -v
 
-# 7. Launch the interactive biological training platform
+# 8. Launch the interactive biological training platform
 PYTHONPATH=. .venv/bin/uvicorn digital_drosophila.user_interface.api:app --host 0.0.0.0 --port 8000
 ```
 
