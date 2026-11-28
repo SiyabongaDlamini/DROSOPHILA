@@ -671,5 +671,150 @@ def plot_milestone4_summary(
     return out_path
 
 
+def plot_milestone5_summary(
+    results_json_path: Path,
+    output_dir: Path = DEFAULT_OUTPUT_DIR,
+) -> Path:
+    """Render 4-panel Milestone 5 figure (5-Layer Propagation, FlySpeak Recall/Zero-Shot, Reversal, Multimodal Game)."""
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    data = json.loads(Path(results_json_path).read_text(encoding="utf-8"))
+
+    exp_k = data["experiment_k_propagation"]
+    exp_i = data["experiment_i_flyspeak"]
+    exp_j = data["experiment_j_multimodal_game"]
+
+    fig, axes = plt.subplots(2, 2, figsize=(15.4, 10.0), dpi=160)
+    n_uniq = exp_k["total_unique_real_flywire_neurons"]
+    fig.suptitle(
+        f"Project Digital Drosophila — Milestone 5: Downstream Central Brain ({n_uniq:,} Real FlyWire Neurons), FlySpeak & Multimodal Game",
+        fontsize=12.5,
+        fontweight="bold",
+        y=0.98,
+    )
+
+    # Panel 1: 5-Layer Real FlyWire Spike Cascade (Text vs Multimodal)
+    ax = axes[0, 0]
+    stage_keys = ["ALPN", "Visual_PN", "Olfactory_KC", "Visual_KC", "MBON", "SMP", "CRE", "LAL", "LH", "FB_CX", "SIP_SLP", "DN"]
+    stage_lbls = ["ALPN", "VPN", "Olf\nKC", "Vis\nKC", "MBON", "SMP", "CRE", "LAL", "LH", "FB", "SIP", "DN"]
+    txt_sp = [exp_k["text_5layer_spikes"].get(k, 0) for k in stage_keys]
+    mm_sp = [exp_k["multimodal_5layer_spikes"].get(k, 0) for k in stage_keys]
+    x = np.arange(len(stage_keys))
+    w = 0.38
+    ax.bar(x - w / 2, txt_sp, width=w, color="#1f78b4", edgecolor="#222222", linewidth=0.6, label="FlySpeak Text Only")
+    ax.bar(x + w / 2, mm_sp, width=w, color="#1b9e77", edgecolor="#222222", linewidth=0.6, label="Multimodal (Text + Graded Optic)")
+    ax.set_xticks(x)
+    ax.set_xticklabels(stage_lbls, fontsize=8.5)
+    ax.set_ylabel("Recorded Real FlyWire Spikes (200 ms)")
+    ax.set_title("Exp K: 5-Layer Spike Cascade (Sensory → KC → MBON → CB → DN)", fontsize=10.5, pad=8)
+    ax.legend(fontsize=8.5, loc="upper right")
+    ax.grid(axis="y", alpha=0.25)
+
+    # Panel 2: Exp I — FlySpeak Concept Recall, Zero-Shot Unseen Phrases & Reload vs Strict No-DA
+    ax = axes[0, 1]
+    i_labels = [
+        "Naive\nBefore",
+        "8-Word\nRecall\n(Trained)",
+        "Zero-Shot\nPhrases\n(N=12)",
+        "Reload\nSeed 777\n(SHA-256)",
+        "No-DA\nControl\n(Words)",
+        "No-DA\nControl\n(Phrases)",
+    ]
+    i_stats = [
+        exp_i["naive_before_training"]["cb_stats"],
+        exp_i["trained_vocabulary_recall"]["cb_stats"],
+        exp_i["zero_shot_unseen_phrases"]["cb_stats"],
+        exp_i["checkpoint_reload_fresh_seed_777"]["vocabulary_recall"],
+        exp_i["strict_no_da_control"]["vocabulary_recall"]["cb_stats"],
+        exp_i["strict_no_da_control"]["zero_shot_phrases"]["cb_stats"],
+    ]
+    i_accs = [s["accuracy"] * 100.0 for s in i_stats]
+    i_lo = [max(0.0, s["accuracy"] * 100.0 - s["wilson_95_ci"][0] * 100.0) for s in i_stats]
+    i_hi = [max(0.0, s["wilson_95_ci"][1] * 100.0 - s["accuracy"] * 100.0) for s in i_stats]
+    i_cols = ["#a6cee3", "#1b9e77", "#238b45", "#66c2a5", "#999999", "#bdbdbd"]
+    bars = ax.bar(i_labels, i_accs, yerr=[i_lo, i_hi], capsize=4, color=i_cols, edgecolor="#222222", linewidth=0.8)
+    ax.axhline(50.0, color="#555555", lw=1.0, ls=":", label="Binary Chance (50%)")
+    for bar, a, hi in zip(bars, i_accs, i_hi):
+        ax.text(bar.get_x() + bar.get_width() / 2, min(107.0, a + hi + 2.5), f"{a:.1f}%", ha="center", va="bottom", fontsize=8.5, fontweight="bold")
+    ax.set_ylim(0, 118)
+    ax.tick_params(axis="x", labelsize=8.2)
+    ax.set_ylabel("Downstream Central-Brain Accuracy (%)")
+    p_fp = exp_i["fisher_exact_trained_vs_noda"]["zero_shot_phrases_p"]
+    ax.set_title(f"Exp I: FlySpeak Central-Brain Decoding (Zero-Shot Fisher p={p_fp:.4f})", fontsize=10.5, pad=8)
+    ax.legend(fontsize=8.5, loc="lower right")
+    ax.grid(axis="y", alpha=0.25)
+
+    # Panel 3: Selective Semantic Reversal ("berry" Positive -> Negative) + Preserved Concepts
+    ax = axes[1, 0]
+    rev = exp_i["selective_semantic_reversal"]
+    r_words = ["berry\n(REVERSED)", "honey\n(Preserved +)", "safe\n(Preserved +)", "fire\n(Preserved -)", "poison\n(Preserved -)"]
+    pre_map = {it["text"]: it["mean_cb_valence"] for it in exp_i["trained_vocabulary_recall"]["per_item"]}
+    pre_vals = [
+        rev["pre_berry_cb_v"],
+        rev["pre_honey_cb_v"],
+        pre_map.get("safe", 0.0),
+        rev["pre_fire_cb_v"],
+        pre_map.get("poison", 0.0),
+    ]
+    post_vals = [
+        rev["post_berry_cb_v"],
+        rev["preserved_honey_cb_v"],
+        rev["preserved_safe_cb_v"],
+        rev["preserved_fire_cb_v"],
+        rev["preserved_poison_cb_v"],
+    ]
+    rx = np.arange(len(r_words))
+    rw = 0.35
+    ax.bar(rx - rw / 2, pre_vals, width=rw, color="#7570b3", edgecolor="#222222", linewidth=0.7, label="Before Selective Reversal")
+    ax.bar(rx + rw / 2, post_vals, width=rw, color="#d95f02", edgecolor="#222222", linewidth=0.7, label="After Flipping 'berry' (PPL1 + Dop1R2)")
+    ax.axhline(0.0, color="#222222", lw=1.0)
+    for idx_r, (v1, v2) in enumerate(zip(pre_vals, post_vals)):
+        ax.text(idx_r - rw / 2, v1 + (0.025 if v1 >= 0 else -0.03), f"{v1:+.2f}", ha="center", va="bottom" if v1 >= 0 else "top", fontsize=8.0, fontweight="bold")
+        ax.text(idx_r + rw / 2, v2 + (0.025 if v2 >= 0 else -0.03), f"{v2:+.2f}", ha="center", va="bottom" if v2 >= 0 else "top", fontsize=8.0, fontweight="bold")
+    lim_v = max(0.65, max(abs(v) for v in pre_vals + post_vals) + 0.18)
+    ax.set_ylim(-0.75, lim_v)
+    ax.set_xticks(rx)
+    ax.set_xticklabels(r_words, fontsize=8.5)
+    ax.set_ylabel("Downstream Central-Brain Valence Index")
+    ax.set_title("Exp I.6: Selective Semantic Reversal ('berry' Δ = -0.813)", fontsize=10.5, pad=8)
+    ax.legend(fontsize=8.5, loc="upper right")
+    ax.grid(axis="y", alpha=0.25)
+
+    # Panel 4: Exp J — Closed-Loop Multimodal Contextual Choice Game + Mid-Game Rule Flip
+    ax = axes[1, 1]
+    t_blocks = exp_j["trained_multimodal_game"]["blocks_5round"]
+    n_blocks = exp_j["strict_no_da_control"]["blocks_5round"]
+    bx = np.arange(len(t_blocks))
+    b_lbls = [b["block"] for b in t_blocks]
+    t_acc = [b["accuracy"] * 100.0 for b in t_blocks]
+    n_acc = [b["accuracy"] * 100.0 for b in n_blocks]
+    ax.plot(bx, t_acc, marker="o", lw=2.3, color="#1b9e77", label=f"Trained FlyWire ({exp_j['trained_multimodal_game']['overall']['accuracy']*100:.1f}% overall)")
+    ax.plot(bx, n_acc, marker="s", lw=1.8, ls="--", color="#888888", label=f"Strict No-DA ({exp_j['strict_no_da_control']['overall']['accuracy']*100:.1f}% overall)")
+    ax.axvline(3.5, color="#d95f02", lw=1.6, ls="-.", label="Mid-Game Rule Flip (Round 20)")
+    ax.axhline(50.0, color="#555555", lw=1.0, ls=":", label="2AFC Chance (50%)")
+    for xi, yi in zip(bx, t_acc):
+        offset_y = 4.5 if yi < 96 else 3.5
+        ax.text(xi, min(105.0, yi + offset_y), f"{yi:.0f}%", ha="center", va="bottom", fontsize=8.2, color="#1b9e77", fontweight="bold")
+    ax.set_xticks(bx)
+    ax.set_xticklabels(b_lbls, fontsize=8.5)
+    ax.set_ylim(-5, 118)
+    ax.set_xlabel("Closed-Loop Game Block (5 Rounds / Block)")
+    ax.set_ylabel("Choice Accuracy (%)")
+    ax.set_title(
+        f"Exp J: Multimodal Choice Game (Post-Acq {exp_j['post_acquisition_skill_trained']['accuracy']*100:.1f}%, Fisher p={exp_j['fisher_exact_post_acquisition_p']:.4f})",
+        fontsize=10.5,
+        pad=8,
+    )
+    ax.legend(fontsize=8.2, loc="lower right", framealpha=0.92)
+    ax.grid(alpha=0.25)
+
+    plt.tight_layout(rect=[0, 0, 1, 0.94], w_pad=2.4, h_pad=2.2)
+    out_path = output_dir / "milestone5_central_brain_flyspeak.png"
+    fig.savefig(out_path)
+    plt.close(fig)
+    return out_path
+
+
+
 
 

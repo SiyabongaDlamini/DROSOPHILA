@@ -58,11 +58,17 @@ class SparseLIFEngine:
         plasticity_params: Optional[DopaminePlasticityParameters] = None,
         state: Optional[BiologicalBrainState] = None,
         seed: int = 42,
+        central_tonic_indices: Optional[np.ndarray] = None,
     ) -> None:
         self.graph = graph
         self.lif = lif_params or LIFNeuronParameters()
         self.plasticity = plasticity_params or DopaminePlasticityParameters()
         self.rng = np.random.default_rng(seed)
+        self._central_tonic_indices = (
+            np.asarray(central_tonic_indices, dtype=np.int32)
+            if central_tonic_indices is not None and len(central_tonic_indices) > 0
+            else None
+        )
 
         if state is None:
             self.state = BiologicalBrainState.initialize(
@@ -331,10 +337,12 @@ class SparseLIFEngine:
         has_sched = external_spike_schedule is not None and len(external_spike_schedule) > 0
         has_plastic = plasticity_on and len(pl_edge_idx) > 0
 
-        # Per-neuron tonic depolarizing baseline (0.0 except optional biological MBON bias)
+        # Per-neuron tonic depolarizing baseline (0.0 except optional biological MBON / Central-Brain bias)
         tonic_bias = np.zeros(n, dtype=np.float64)
         if self.lif.mbon_tonic_drive_mv != 0.0 and len(self.graph.populations.mbons) > 0:
             tonic_bias[self.graph.populations.mbons] = self.lif.mbon_tonic_drive_mv
+        if self.lif.central_tonic_drive_mv != 0.0 and self._central_tonic_indices is not None:
+            tonic_bias[self._central_tonic_indices] = self.lif.central_tonic_drive_mv
         v_eq = v_rest + tonic_bias
         da_thresh = self.plasticity.dopamine_threshold
 

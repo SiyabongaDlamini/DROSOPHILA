@@ -330,6 +330,61 @@ def test_milestone4_fixation_lclplc_and_bidirectional_dop1r2(real_visual_mb_grap
     assert int(np.sum(eff_fwd < 0.99)) > 20, f"Expected Dop1R1 forward LTD depression, min={eff_fwd.min():.4f}"
 
 
+def test_milestone5_central_brain_flyspeak_and_games(tmp_path) -> None:
+    """Verify real FlyWire Central-Brain circuit, FlySpeak encoding/decoding, causal plasticity & game."""
+    from digital_drosophila.communication.flyspeak import FlySpeakBrainSession
+    from digital_drosophila.connectome.central_brain import (
+        extract_bilateral_central_brain_circuit,
+        validate_central_brain_circuit,
+    )
+    from digital_drosophila.games.central_brain_games import MultimodalContextualChoiceGame
+    from digital_drosophila.user_interface.api import FlySpeakAskRequest, api_flyspeak_ask
+
+    # 1. Validate real FlyWire v783 downstream Central-Brain circuit
+    cb = extract_bilateral_central_brain_circuit(min_mbon_synapses=35, use_cache=True)
+    val = validate_central_brain_circuit(cb)
+    assert val["valid"] is True
+    assert val["all_root_ids_proofread_flywire_v783"] is True
+    assert val["n_spiking_neurons"] >= 8500
+    assert val["n_real_glomeruli"] >= 80
+    assert val["n_cb_approach"] >= 40 and val["n_cb_avoidance"] >= 40
+
+    # 2. FlySpeak deterministic combinatorial glomerulus encoding & stopword stripping
+    sess = FlySpeakBrainSession(circuit=cb, enable_graded_optic=False, seed=42)
+    stim_q = sess.encoder.encode_text("Is safe berry?")
+    assert stim_q.tokens == ("safe", "berry")
+    assert len(stim_q.glomeruli_activated) >= 6
+    assert stim_q.n_olfactory_pns_driven > 0
+
+    # 3. End-to-end 5-layer propagation, biological PAM/PPL1 learning & SHA-256 reload
+    sess.calibrate_baseline(probe_words=("p1", "p2"))
+    for _ in range(3):
+        sess.teach_text("honey", valence="reward", backward_prime_ms=30.0)
+        sess.teach_text("fire", valence="punishment", backward_prime_ms=30.0)
+    r_h = sess.ask_text("honey").response
+    r_f = sess.ask_text("fire").response
+    assert r_h.region_spikes["ALPN"] > 0 and r_h.region_spikes["Olfactory_KC"] > 0
+    assert r_h.region_spikes["MBON"] > 0 and r_h.region_spikes["SMP"] > 0
+    assert r_h.mbon_valence_index > r_f.mbon_valence_index
+    assert r_h.cb_valence_index > r_f.cb_valence_index
+
+    sess.save_memory("test_m5_ckpt", checkpoint_dir=tmp_path)
+    sess2 = FlySpeakBrainSession(circuit=cb, enable_graded_optic=False, seed=777)
+    sess2.load_memory("test_m5_ckpt", checkpoint_dir=tmp_path)
+    assert np.allclose(sess.engine.state.synaptic_efficacy, sess2.engine.state.synaptic_efficacy)
+
+    # 4. Closed-loop choice game round + rule flip
+    game = MultimodalContextualChoiceGame(session=sess2, deliver_dopamine=True, seed=101, use_visual=False)
+    rec = game.play_round(stimulus_ms=120.0, reinforcement_ms=100.0)
+    assert rec.chosen_slot in ("A", "B")
+    assert game.flip_rules() is True
+
+    # 5. FastAPI FlySpeak handler direct smoke test
+    body = api_flyspeak_ask(FlySpeakAskRequest(text="safe berry", duration_ms=100.0))
+    assert "response" in body and "brain_reply" in body["response"]
+
+
+
 
 
 

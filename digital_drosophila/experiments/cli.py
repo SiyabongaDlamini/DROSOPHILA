@@ -13,6 +13,7 @@ from digital_drosophila.experiments.milestone2_experiments import run_milestone2
 from digital_drosophila.experiments.milestone3_graded_optic import run_milestone3
 from digital_drosophila.experiments.milestone35_rigor_controls import run_milestone35
 from digital_drosophila.experiments.milestone4_digits_invariance import run_milestone4
+from digital_drosophila.experiments.milestone5_central_brain_flyspeak import run_milestone5
 from digital_drosophila.experiments.run_benchmarks import RESULTS_DIR, run_all_benchmarks
 from digital_drosophila.visualization.plots import (
     plot_benchmark_summary,
@@ -20,6 +21,7 @@ from digital_drosophila.visualization.plots import (
     plot_milestone3_summary,
     plot_milestone35_summary,
     plot_milestone4_summary,
+    plot_milestone5_summary,
 )
 
 
@@ -36,6 +38,7 @@ def main() -> None:
     sub.add_parser("milestone3", help="Run Milestone 3 Hybrid Graded-Optic (Lappalainen 2024) + Bilateral Spiking MB benchmarks.")
     sub.add_parser("milestone35", help="Run Milestone 3.5 rigor suite: reload audit, N=64 stats, UCI digits, silhouettes & shuffled connectome.")
     sub.add_parser("milestone4", help="Run Milestone 4: Unseen UCI handwritten digits, warped silhouettes, LC/LPLC & shuffled controls.")
+    sub.add_parser("milestone5", help="Run Milestone 5: Downstream Central-Brain circuit, FlySpeak human-to-fly protocol & Multimodal Choice Game.")
     sub.add_parser("plot", help="Render scientific summary figures from benchmark JSON outputs.")
 
     args = parser.parse_args()
@@ -70,6 +73,11 @@ def main() -> None:
         out_fig = plot_milestone4_summary(RESULTS_DIR / "milestone4_results.json")
         print(f"Generated Milestone 4 figure: {out_fig}")
         print("Milestone 4 completed in:", res["wall_time_s"], "s")
+    elif args.command == "milestone5":
+        res = run_milestone5()
+        out_fig = plot_milestone5_summary(RESULTS_DIR / "milestone5_results.json")
+        print(f"Generated Milestone 5 figure: {out_fig}")
+        print("Milestone 5 completed in:", res["wall_time_s"], "s")
     elif args.command == "plot":
         if (RESULTS_DIR / "benchmark_results.json").exists():
             out_fig = plot_benchmark_summary(RESULTS_DIR / "benchmark_results.json")
@@ -86,6 +94,9 @@ def main() -> None:
         if (RESULTS_DIR / "milestone4_results.json").exists():
             out_fig4 = plot_milestone4_summary(RESULTS_DIR / "milestone4_results.json")
             print(f"Generated Milestone 4 figure: {out_fig4}")
+        if (RESULTS_DIR / "milestone5_results.json").exists():
+            out_fig5 = plot_milestone5_summary(RESULTS_DIR / "milestone5_results.json")
+            print(f"Generated Milestone 5 figure: {out_fig5}")
 
 
 if __name__ == "__main__":

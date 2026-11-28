@@ -453,3 +453,53 @@ Rather than hiding or tuning away this unexpected control outcome, a direct mech
 3. **Complete Cross-Task Dissociation:**
    - **Ecological / Spatial Geometry (`M3.5` spatial patterns & `M4` warped silhouettes):** Real FlyWire v783 **decisively beats** the degree-preserving shuffled connectome (**`89.1%` vs. `28.1%`, `+60.9 pp`, $p = 6.45 \times 10^{-13}$** on spatial patterns; **`75.0%` vs. `64.1%`**, and **`81.2%` vs. `54.7%`, `+26.6 pp`, $p = 0.0011$** without innate recruitment on `±2 px / ±15°` warped silhouettes).
    - **Non-Ecological High-Overlap Human Handwriting (`M4` UCI `0, 1, 4, 7`):** Real FlyWire v783 clears the **`> 65%`** benchmark (**`65.6%`**, `+23.4 pp` over Strict No-DA control, $p = 0.0064$; `64.1%` reloaded on fresh seed `777`), while isotropic random-projection rewiring achieves **`79.7%`** via higher `PR_dim` (`9.64` vs. `5.60`) — cleanly demonstrating that *Drosophila*'s real visual connectome trades maximum random-feature linear separability for retinotopic spatial-invariance priors!
+
+---
+
+## 18. Milestone 5: Real FlyWire v783 Downstream Central-Brain Decision Circuit (`19,655` Neurons), "FlySpeak" Human-to-Fruit-Fly-Brain Two-Way Protocol & Closed-Loop Multimodal Game
+
+To move beyond Mushroom Body output readouts and solve the fundamental challenge of communicating human concepts to an unmodified biological insect brain, Milestone 5 built four tightly coupled components with **zero backpropagation, zero learned encoder/decoder weights, and zero LLM/conventional-AI replacement**:
+
+1. **Real FlyWire v783 Downstream Central-Brain & Descending Circuit ([`central_brain.py`](file:///home/antigravity/SiyabongaDlamini/DROSOPHILA/digital_drosophila/connectome/central_brain.py)):** Appended **`1,005` real proofread `central` & `descending` neurons** (`>= 35` MBON synapses; **`118,865` real `MBON -> Central-Brain` synapses** and **`16,306` real `Central-Brain -> DN` synapses**) across all 7 major downstream regions (`SMP=136`, `CRE=100`, `LAL=112`, `LH=118`, `FB/CX=26`, `SIP/SLP=75`, `DN=26` including `DNa03`, `DNa13`, `DNp68`) onto the `7,877`-neuron bilateral Optic-MB graph (`8,882` spiking neurons, `726,105` edges, `2,495,191` synapses; SHA-256 fingerprint `d6cfb8e35bf05e77...`), coupled to the `13,018`-neuron Graded Optic Lobe (**`19,655` unique real FlyWire v783 neurons**, `14.11%` of the complete adult brain). Downstream Approach-promoting (`116` neurons) vs. Avoidance-promoting (`83` neurons) decision pools are derived strictly from the **immutable 2-hop anatomical signed Jacobian** $h^{(2)} = W_{\text{norm}} u_{\text{mbon}} + 0.5\, W_{\text{norm}}^2 u_{\text{mbon}}$ (Eschbach et al., *Nature Neurosci* 2020) on non-LH, zero-ALPN-bypass targets — zero data, zero labels, zero learned weights.
+2. **"FlySpeak" Two-Way Neuro-Semantic Protocol ([`flyspeak.py`](file:///home/antigravity/SiyabongaDlamini/DROSOPHILA/digital_drosophila/communication/flyspeak.py) & [`central_brain_decoder.py`](file:///home/antigravity/SiyabongaDlamini/DROSOPHILA/digital_drosophila/output_decoding/central_brain_decoder.py)):**
+   - **Human → Brain:** Deterministic stopword stripping + SHA-256 combinatorial encoding maps each content word to a sparse `k = 5` chord across the **`50` canonical uniglomerular calyx-projecting real FlyWire Antennal Lobe glomeruli** (`KC >= 250`, `KC/(LH+CB) >= 3.0`, Bates et al. 2020 — excluding non-calyx LH-only bypass neurons such as `M_vPNml50` which had `0` KC synapses and `3,173` LH synapses; capacity $\binom{50}{5} = 2,118,760$ unique words). Multi-word phrases compose via biological odor-blend union superposition with Olsen et al. (2010) divisive gain control (`rate / sqrt(n_tokens)`), and optionally co-present 2D visual images simultaneously through the Graded Optic Lobe onto the same MBON and Central-Brain neurons.
+   - **Brain → Human:** Strictly read-only downstream Central-Brain spike decoding translates `SMP / CRE / LAL / FB / SIP / DN` activity (with global naive-baseline normalization, zero learned weights) into `YES / APPROACH`, `NO / AVOID`, or `UNCERTAIN / NOVEL`, confidence, familiarity/novelty contrast, and full 5-layer spike telemetry.
+3. **Closed-Loop Multimodal Contextual Choice Game ([`central_brain_games.py`](file:///home/antigravity/SiyabongaDlamini/DROSOPHILA/digital_drosophila/games/central_brain_games.py)):** 2AFC game pairing 2D visual cards (Graded Optic Lobe) + human semantic cue words (Antennal Lobe glomeruli) with mid-game rule reversal, driven purely by downstream Central-Brain spikes and real `PAM`/`PPL1` dopamine.
+4. **Upgraded Interactive Workbench ([`api.py`](file:///home/antigravity/SiyabongaDlamini/DROSOPHILA/digital_drosophila/user_interface/api.py)):** Live tabbed UI + `/api/flyspeak/*` and `/api/game/*` REST endpoints (`central_brain_flyspeak` mode).
+
+### 18.1 Experiment K — 5-Layer Real Connectome Propagation & Causal MBON → Central-Brain Plasticity Proof
+
+- **Integrity Verification:** `valid = True`, 100% proofread FlyWire v783 `root_id`s, `0` self-loops, `85` total ALPN types (`50` canonical calyx glomeruli), **`19,655` unique real neurons**.
+- **End-to-End 5-Layer Spike Cascade (`200 ms` window):**
+  - **FlySpeak Text (`"honey"`):** `ALPN = 1,412` → `Olfactory_KC = 519` (`217` active) → `APL = 63` → `MBON = 105` (`40` active) → `SMP = 119`, `CRE = 47`, `LAL = 76`, `LH = 173`, `FB/CX = 7`, `SIP/SLP = 87` → **`DN = 45` (`11` active premotor DNs)**.
+  - **Simultaneous Multimodal (`"honey"` + `top_bright`):** `ALPN = 1,537` + `Visual_PN = 3,244` → `Olfactory_KC = 646` + `Visual_KC = 142` → `MBON = 145` → `SMP = 174`, `CRE = 83`, `LAL = 197`, `LH = 211`, `FB/CX = 4`, `SIP/SLP = 135` → **`DN = 149` (`23/26` active descending premotor neurons)**.
+- **Causal Plasticity Proof:** Pairing `"honey"` with real `PAM` and `"fire"` with real `PPL1` (modifying strictly `KC -> MBON` synapses) expanded the **downstream Central-Brain valence gap from `+0.3147` → `+0.6749`** (**`+0.3602` causal downstream gain**, tracking upstream `MBON gap = +0.8626`):
+  - `"honey"` reply: `YES / APPROACH (confidence 81%, FAMILIAR) | Central-Brain V=+0.146 [MBON V=+0.649]`
+  - `"fire"` reply: `NO / AVOID (confidence 100%, FAMILIAR) | Central-Brain V=-0.529 [MBON V=-0.214]`
+
+### 18.2 Experiment I — "FlySpeak" Human-Language Concept Learning, Zero-Shot Unseen Compositional Phrases, Reload, Selective Reversal & Strict No-DA Control
+
+Teaching 8 individual human words (`honey, nectar, berry, safe` = reward via `PAM`; `fire, poison, spider, danger` = punishment via `PPL1`; 4 interleaved epochs with Handler 2019 bidirectional `Dop1R1`/`Dop1R2`) and decoding strictly from **downstream Central-Brain (`SMP/CRE/LAL/FB/SIP/DN`) spikes**:
+
+| FlySpeak Benchmark Condition | Downstream Central-Brain Accuracy (`k / N`) | 95% Wilson CI | Valence Gap `ΔCB_V` / Statistical Test |
+|---|---|---|---|
+| **Naive Untrained Baseline (`8` Words)** | `50.0%` (`4 / 8`) | `[21.5%, 78.5%]` | `ΔCB_V = +0.0628` (exact 50% chance) |
+| **Trained 8-Word Recall (`N = 16`)** | **`81.2%` (`13 / 16`)** (MBON: `81.2%`) | `[57.0%, 93.4%]` | **`ΔCB_V = +0.4741`** (`7.5×` naive; binomial $p = 0.0106$) |
+| **Zero-Shot Unseen Phrases (`N = 12` Never Trained!)** | **`100.0%` (`12 / 12`)** (MBON: `66.7%`) | **`[75.8%, 100.0%]`** | **`ΔCB_V = +0.4789`**, binomial $p = 0.000244$, `r(MBON, CB) = +0.548`, **Fisher vs. No-DA $p = 0.00686$** |
+| **SHA-256 Checkpoint Reload (Fresh Seed `777`)** | **`75.0%`** words (`87.5%` MBON) / **`100.0%` (`12 / 12`)** unseen phrases | `[50.5%, 89.8%]` / `[75.8%, 100.0%]` | Binomial $p = 0.0384$ (words) / $p = 0.000244$ (phrases) |
+| **Strict No-DA Control (`8` Words, `N = 16`)** | `62.5%` (`10 / 16`) | `[38.6%, 81.5%]` | `ΔCB_V = +0.1581`, binomial $p = 0.227$ (not different from chance) |
+| **Strict No-DA Control (Unseen Phrases, `N = 12`)** | **`50.0%` (`6 / 12`)** | `[25.4%, 74.6%]` | `ΔCB_V = +0.0871`, binomial $p = 0.613$ (exact 50% chance) |
+
+- **Novelty vs. Familiarity Contrast:** Taught concepts evoked **`1.71×` larger** downstream Central-Brain valence magnitude (`|CB_V| = 0.2847`) than 4 completely untaught novel words (`granite, compass, velvet, quartz`: `|CB_V| = 0.1663`).
+- **Selective Mid-Session Semantic Reversal (Honest Analysis):** Flipping `"berry"` with 5 `PPL1` + backward `Dop1R2` trials drove `"berry"` sharply downward by **`Δ = -0.813`** (`+1.000 → +0.187`), while unrelated vocabulary stayed completely preserved (`honey: +0.162 → +0.182`, `safe: -0.020 → +0.122`, `fire: -0.321 → -0.456`). Honestly, `"berry"` did not cross `0.0` because its naive innate glomerulus chord started at `+0.904` — directly illustrating the biological competition between innate olfactory valence (`ALPN -> LH`) and learned Mushroom Body plasticity!
+
+### 18.3 Experiment J — Closed-Loop Multimodal Contextual Choice Game + Mid-Game Rule Reversal (`19,655` Real FlyWire Neurons)
+
+Across `40` closed-loop 2AFC rounds (`20` Initial Rules → `Rule Flip` at Round 20 → `20` Reversed Rules) combining simultaneous 2D visual patterns (`Graded Optic Lobe`) and human cue words (`ALPN glomeruli`):
+
+- **Trained Real FlyWire (`PAM/PPL1`):**
+  - **Phase 1 Acquisition:** Overcame an adverse naive innate bias (`R1–5: 0%` → `R6–10: 60%`) to reach **`80.0%`** (`8/10`) in `Phase 1 Late (R11–20)` (while Strict No-DA remained stuck at `0/10 = 0.0%`!).
+  - **Mid-Game Rule Reversal (`Round 20`):** Dropped briefly to `60.0%` (`R21–25`), then surged to **`100% (R26–30)`**, **`100% (R31–35)`**, **`80% (R36–40)`** — **`92.9%` (`13/14`, binomial $p = 0.000916$)** in `Phase 2 Adapted`!
+  - **Combined Post-Acquisition Skill (`Phase 1 Late + Phase 2 Adapted`, `N = 24`):** **`87.5%` (`21/24`, CI `[69.0%, 95.7%]`)** vs. **Strict No-DA Control `45.8%` (`11/24`, Fisher exact $p = 0.00250$)**!
+  - **Overall (`N = 40`):** **`70.0%` (`28/40`, binomial $p = 0.00829$)** vs. **Strict No-DA Control `47.5%` (`19/40`, exact chance)**.
+

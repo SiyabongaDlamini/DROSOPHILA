@@ -36,6 +36,7 @@ class LIFNeuronParameters:
     w_syn_mv: float = 0.275          # MODEL_FIT (Shiu et al. 2024 unitary synapse weight)
     poisson_weight_factor: float = 250.0  # MODEL_FIT (Shiu et al. 2024 sensory input drive)
     mbon_tonic_drive_mv: float = 4.5  # ELECTROPHYSIOLOGY (Hige et al. 2015: ~5-15 Hz spontaneous MBON baseline)
+    central_tonic_drive_mv: float = 0.0  # ELECTROPHYSIOLOGY (Optional subthreshold/tonic drive for downstream SMP/CRE/LAL disinhibition; 0.0 = off)
 
     def to_dict(self) -> dict:
         return asdict(self)

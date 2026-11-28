@@ -60,16 +60,19 @@ PYTHONPATH=. .venv/bin/python -m digital_drosophila.experiments.cli milestone35
 # 7. Run Milestone 4 Unseen UCI Handwritten Digits (0,1,4,7), Warped Silhouettes (±2px, ±15°), LC/LPLC (22,102 neurons) & Controls
 PYTHONPATH=. .venv/bin/python -m digital_drosophila.experiments.cli milestone4
 
-# 8. Run automated verification suite
+# 8. Run Milestone 5 Downstream Central-Brain (19,655 neurons), FlySpeak Human<->Fly Protocol & Closed-Loop Multimodal Game
+PYTHONPATH=. .venv/bin/python -m digital_drosophila.experiments.cli milestone5
+
+# 9. Run automated verification suite (10/10 pytest)
 PYTHONPATH=. .venv/bin/pytest -v
 
-# 9. Launch the interactive biological training platform
+# 10. Launch the interactive biological training & FlySpeak communication platform
 PYTHONPATH=. .venv/bin/uvicorn digital_drosophila.user_interface.api:app --host 0.0.0.0 --port 8000
 ```
 
 ## Documentation
 
-- Full Technical Research Report (covering all 17 scientific & engineering sections + empirical results): [`digital_drosophila/documentation/RESEARCH_REPORT.md`](digital_drosophila/documentation/RESEARCH_REPORT.md)
+- Full Technical Research Report (covering all 18 scientific & engineering sections + empirical results): [`digital_drosophila/documentation/RESEARCH_REPORT.md`](digital_drosophila/documentation/RESEARCH_REPORT.md)
 
 ## Primary Scientific References
 
